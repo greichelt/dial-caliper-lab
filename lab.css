@@ -14,3 +14,14 @@
 .step-demo{display:flex;align-items:center;gap:12px;font-size:.94rem;color:#31465d}
 .step-demo svg{width:47%;flex:none}
 @media(max-width:500px){.view-choices button{font-size:.825rem;padding:8px}.step-demo{display:block}.step-demo svg{width:82%}}
+
+.steps{padding-left:1.35em;line-height:1.5;color:#344d64;margin:0}
+.steps li+li{margin-top:10px}
+.steps li::marker{font-weight:750;color:#1c456b}
+.tour{border-top:1px solid var(--line);margin:26px 0 0;padding-top:20px}
+.tour h3{margin:0}
+.pan-tool{overflow:auto}
+#tourInfo{margin:8px auto 18px;max-width:960px;border-left:4px solid #1c456b;border-radius:5px;padding:12px 16px;background:#edf4fa;line-height:1.5}
+.scroll-note{display:none}
+@media(max-width:680px){.scroll-note{display:block;font-size:.92rem}}
+@media(max-width:560px){.tour .pan-tool{padding-bottom:6px}.quiz .endrow{flex-wrap:wrap}.quiz .endrow b{font-size:.85rem}.actions button{white-space:normal}}
