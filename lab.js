@@ -51,7 +51,7 @@ i===1?`<div id="explore"></div>`:i===6?`<div class="plate">${specimen(2,true)}</
 if(i===1)explore(0);if([2,4,5].includes(i))live()
 }
 function watch(i){if(location.protocol==='file:'){window.open('https://www.youtube.com/watch?v='+videos[i][0],'_blank','noopener');return}$('movie').innerHTML=`<iframe title="${videos[i][1]}" allowfullscreen allow="autoplay; encrypted-media; fullscreen" src="https://www.youtube-nocookie.com/embed/${videos[i][0]}?autoplay=1&rel=0"></iframe>`}
-function explore(j){$('explore').innerHTML=`<div class="plate">${instrument(1770,'full',0,keys[j])}</div><div class="actions">${surfaces.map((x,i)=>btn(x,'explore('+i+')',i===j?'dark':'secondary')).join('')}</div><p>${notes[j]}</p>`}
+function explore(j){$('explore').innerHTML=`<div class="plate">${instrument(1770,'full',0,keys[j],false,j===2?null:[0,0,705,392])}</div><div class="actions">${surfaces.map((x,i)=>btn(x,'explore('+i+')',i===j?'dark':'secondary')).join('')}</div><p>${notes[j]}</p>${j===3?'<div class="step-demo">'+specimen(3,true)+'<span>Each green face touches one ledge. The red arrow shows the step height.</span></div>':''}`}
 function free(){if(s.run?.exam)return;nav('free');pos=1437;zoom=false;unit=0;scratch=0;app.innerHTML=`<div class="endrow"><h2>Practice lab</h2>${btn('Back to training','home()','secondary')}</div><section class="panel"><p>Drag the moving jaw, use the slider or fine-tune with the buttons. Try crossing a whole inch.</p><div id="machine"></div><div id="answer"></div><div class="actions">${btn('Challenge me','challenge()','dark')}${btn('Show breakdown','scratch=0;live()','secondary')}${btn('Close jaws','change(0)','secondary')}</div></section>`;live()}
 function challenge(){scratch=val();change(0)}
 function controls(lo,hi,stepLabel){
@@ -60,22 +60,30 @@ function breakdown(v){return `<div class="sum">${fmt(Math.floor(v/1000)*1000)} +
 function change(n){let el=$('slider');if(!el)return;el.value=n;pos=+el.value;draw()}
 function draw(){
 const q=mode==='quiz'?current():null, dial=q?q.m==='dial':mode==='intro'&&view===2, z=q?.t==='zero',fixed=q&&!['zero','set'].includes(q.t);
-let v=z?0:fixed?q.v:pos, m=dial?'dial':q?.m==='beam'?'beam':zoom?'zoom':'full';
-$('drawing').innerHTML=instrument(v,m,z?pos:0,tip?'edge':'');
+let v=z?0:fixed?q.v:pos, beam=q?.m==='beam';
+let m=dial?'dial':beam?'beam':zoom?'zoom':'full';
+if(zoom==='detail'){
+  $('drawing').innerHTML=(beam?'':instrument(v,'dial',z?pos:0))+(z?'':scaleDetail(v));
+}else{
+  $('drawing').innerHTML=instrument(v,m,z?pos:0,tip?'edge':'');
+}
 if(!q)$('answer').innerHTML=scratch?`<div class="sum">Set the jaws to ${fmt(scratch)} in. ${scratch===pos?'✓ Correct!':''}</div>`:dial?`<div class="sum">${v} ticks = ${fmt(v)} in</div>`:breakdown(v)
 }
 function live(){let q=mode==='quiz'?current():null,z=q?.t==='zero',dial=q?q.m==='dial':mode==='intro'&&view===2,can=!q||['set','zero'].includes(q.t);
-$('machine').innerHTML=`<div class="plate"><div id="drawing" class="${can?'grab':''}"></div>${dial||q?.m==='beam'||z?'':btn(icon('zoom',17)+(zoom?'Full tool':'Zoom in'),'zoom=!zoom;live()','toggle')}</div>${can?controls(z?-25:0,z?25:dial?99:6000,z?'Rotate bezel':dial?'Rotate pointer':'Move jaws'):''}`;
+const beam=q?.m==='beam';
+const modes=beam?[[true,'Tool view'],['detail','Enlarge scale']]:[[false,'Full tool'],[true,'Close-up'],['detail',z?'Enlarge dial':'Magnify']];
+const views=dial?'':`<div class="view-choices" role="group" aria-label="Caliper view">${modes.map(([v,name])=>`<button type="button" aria-pressed="${v===zoom}" onclick="zoom=${v==='detail'?"'detail'":v};live()">${name}</button>`).join('')}</div>`;
+$('machine').innerHTML=`<div class="plate">${views}<div id="drawing" class="${can?'grab':''} ${zoom==='detail'?'details':''}"></div></div>${can?controls(z?-25:0,z?25:dial?99:6000,z?'Rotate bezel':dial?'Rotate pointer':'Move jaws'):''}`;
 draw();if(!can)return;
 let el=$('drawing'),x0,p0,ratio;
-el.onpointerdown=e=>{if(e.button!==0)return;el.setPointerCapture(e.pointerId);x0=e.clientX;p0=pos;let svg=el.firstChild;ratio=svg.viewBox.baseVal.width/svg.getBoundingClientRect().width/.156;drag=true;if(dial)el.onpointermove(e)};
+el.onpointerdown=e=>{if(e.button!==0)return;el.setPointerCapture(e.pointerId);x0=e.clientX;p0=pos;let svg=el.querySelector('.scale-detail')||el.querySelector('svg');ratio=svg.viewBox.baseVal.width/svg.getBoundingClientRect().width/.156;drag=true;if(dial)el.onpointermove(e)};
 el.onpointermove=e=>{if(!drag||!el.hasPointerCapture(e.pointerId))return;if(dial){let b=el.getBoundingClientRect();change((100+Math.round(Math.atan2(e.clientX-b.left-b.width/2,b.top+b.height/2-e.clientY)*50/Math.PI))%100)}else change(p0+Math.round((e.clientX-x0)*(z?.22:ratio)))};
 el.onlostpointercapture=()=>drag=false
 }
 function start(l){if(s.run)return resume();s.run={list:build(l),i:0,miss:[],exam:l===7};delete s.failed;save();resume()}
 function current(){return s.run.list[s.run.i]}
 function resume(){
-nav('quiz');let r=s.run,q=current();sel='';tip='';good=false;stage=r.stage||0;feedback='';zoom=true;pos=q.start??(q.a===0?7:0);r.tries=r.tries||0;
+nav('quiz');let r=s.run,q=current();sel='';tip='';good=false;stage=r.stage||0;feedback='';zoom=q.m==='beam'?'detail':true;pos=q.start??(q.a===0?7:0);r.tries=r.tries||0;
 if(r.tries&&!r.exam)tip=hint(q,null,r.tries);
 renderQ()
 }
@@ -85,31 +93,50 @@ function pins(){
   const v=1420, slide=116+v*.156;
   const bounds=[-130,-118,1530,536];
   const [left,topY,w,h]=bounds;
+  // A and B each point to a pair of jaws. Both D controls choose the same pair.
   const markers=[
-    [196,342,119,302],                // A  Outside jaw
-    [155,-53,92,46],                 // B  Inside jaw
-    [1257,55,1257,169],              // C  Depth rod
-    [-59,155,33,155],                // D  Step face
-    [235,249,slide-2,199],           // E  Reference edge
-    [640,-34,slide+192,76],          // F  Dial rim
-    [slide+118.5,-54,slide+118.5,18],// G  Slide lock
-    [730,337,slide+287,258]          // H  Thumb wheel
+    [0,205,345,[[118,302],[slide-2,302]]],
+    [1,202,-50,[[94,43],[slide-24,43]]],
+    [2,1257,55,[[1257,169]]],
+    [3,-59,155,[[33,155]]],
+    [3,218,61,[[slide-2,98]]],
+    [4,226,246,[[slide-2,199]]],
+    [5,640,-34,[[slide+192,76]]],
+    [6,slide+118.5,-54,[[slide+118.5,18]]],
+    [7,730,337,[[slide+287,258]]]
   ];
-  const leaders=markers.map(([x,y,tx,ty],i)=>{
-    const length=Math.hypot(x-tx,y-ty), angle=Math.atan2(ty-y,tx-x)*180/Math.PI;
-    return `<g class="leader ${sel===parts[i]?'picked':''}" transform="translate(${tx} ${ty}) rotate(${angle})">
-      <path d="M-${length} 0H-12" fill="none" stroke="currentColor" stroke-width="3.5"/>
-      <path d="M0 0L-18 -7V7Z" fill="currentColor"/></g>`;
+  const leaders=markers.map(([i,x,y,targets])=>{
+    const arrows=targets.map(([tx,ty])=>{
+      const length=Math.hypot(x-tx,y-ty), angle=Math.atan2(ty-y,tx-x)*180/Math.PI;
+      return `<g transform="translate(${tx} ${ty}) rotate(${angle})">
+        <path d="M-${length} 0H-12" fill="none" stroke="currentColor" stroke-width="3.5"/>
+        <path d="M0 0L-18 -7V7Z" fill="currentColor"/></g>`;
+    }).join('');
+    return `<g class="leader ${sel===parts[i]?'picked':''}">${arrows}</g>`;
   }).join('');
-  const buttons=markers.map(([x,y],i)=>{
+  const buttons=markers.map(([i,x,y])=>{
     const letter='ABCDEFGH'[i], active=sel===parts[i];
-    return `<button type="button" class="pin ${active?'chosen':''}" style="left:${100*(x-left)/w}%;top:${100*(y-topY)/h}%" onclick="choose(${i})" aria-label="Marker ${letter}" aria-pressed="${active}" ${good?'disabled':''}>${letter}</button>`;
+    const label=letter+(i===3?(x<0?' (left)':' (right)'):'');
+    return `<button type="button" class="pin ${active?'chosen':''}" data-part="${i}" style="left:${100*(x-left)/w}%;top:${100*(y-topY)/h}%" onclick="choose(${i})" aria-label="Marker ${label}" aria-pressed="${active}" ${good?'disabled':''}>${letter}</button>`;
   }).join('');
   return `<div class="plate pins">${instrument(v,'full',0,'',false,bounds)}
     <svg class="leaders" aria-hidden="true" viewBox="${bounds.join(' ')}">${leaders}</svg>${buttons}</div>`;
 }
+function selectionText(){
+  if(!sel)return 'Choose one letter. Matching letters select both surfaces together.';
+  const i=parts.indexOf(sel);
+  return 'Marker '+'ABCDEFGH'[i]+' selected'+([0,1,3].includes(i)?' · Both surfaces selected':'');
+}
 function renderQ(){
 let r=s.run,q=current(),inspect=q.t==='inspect',pickSurface=inspect&&stage===0,number=q.t==='number'||inspect&&stage===2, machine=number&&q.v!=null||q.t==='set'||q.t==='zero', options=pickSurface?surfaces:q.o;
+// Update wording for attempts saved before the paired labels were introduced.
+if(q.t==='part'&&q.idx===3){
+  q.p=q.follow?'Which pair of faces rests on the two ledges of a stepped part?':'Which letter marks the two step faces?';
+  q.h=notes[3];
+}
+if(q.k==='surface'&&q.idx%4===3){q.p=jobs[q.idx][0];q.h=notes[3]}
+if(q.t==='inspect'&&q.j===3)q.h=notes[3];
+if(q.t==='inspect'&&q.j===1)q.p='Measure the inside diameter of this pipe.';
 let visual=inspect&&stage<2?'<div class="plate">'+specimen(q.j,false)+'</div>':q.t==='part'?pins():machine?'<div id="machine"></div>':'';
 let guided=!r.exam&&r.tries>=3&&number&&['read','edge'].includes(q.k)&&!good;
 app.innerHTML=levelHeader(s.level,r.review?'Targeted practice':r.exam?'Exam':'Practice')+`
@@ -118,15 +145,15 @@ app.innerHTML=levelHeader(s.level,r.review?'Targeted practice':r.exam?'Exam':'Pr
 <div class="${visual&&q.t!=='part'?'split visual':''}"><div>${visual}</div>
 <form id="response" autocomplete="off"><fieldset ${good?'disabled':''}>
 ${options?`<div class="choices">${options.map((o,i)=>`<label><input type="radio" name="option" value="${i}" ${sel===o?'checked':''} required><span>${o}</span></label>`).join('')}</div>`:''}
-${q.t==='part'?'<p id="selection" class="center">'+(sel?'Marker '+ 'ABCDEFGH'[parts.indexOf(sel)]+' selected':'Choose the letter that points to the part.')+'</p>':''}
-${inspect&&stage===1?'<div class="choices">'+['Close around the outside','Open against the inner walls','Rest on the rim and extend down','Rest shoulders on the two ledges'].map((x,i)=>`<label><input type="radio" name="position" value="${i}" required>${x}</label>`).join('')+'</div>':''}
+${q.t==='part'?'<p id="selection" aria-live="polite" class="center">'+selectionText()+'</p>':''}
+${inspect&&stage===1?'<div class="choices">'+['Close around the outside','Open against the inner walls','Rest on the rim and extend down','Place one step face on each ledge'].map((x,i)=>`<label><input type="radio" name="position" value="${i}" required>${x}</label>`).join('')+'</div>':''}
 ${number?`${inspect?'<div class="contact">'+specimen(q.j,true)+'</div>':''}${guided?'<p>Enter each part in inches, then add.</p>'+['Whole inches','Tenths only','Dial only'].map((x,i)=>`<label class="field">${x}<input required inputmode="decimal" id="g${i}" placeholder="0.000"></label>`).join(''):''}<label class="field">${q.m==='dial'?'Dial value':q.m==='beam'?'Scale value':'Measurement'} (in)<input id="num" inputmode="decimal" required placeholder="0.000" maxlength="12" value="${good?fmt(q.a):''}"></label>`:''}
 ${q.t==='set'||q.t==='zero'?'<p>Use the slider for large moves and the buttons for a single tick.</p>':''}
 </fieldset>
 <div role="status" id="msg" aria-live="polite">${good?'<div class="ok"><b>Correct.</b> '+feedback+'</div>':tip?'<div class="hint">'+tip+'</div>':''}</div>
 <div class="actions">${good?btn(r.i===r.list.length-1?'Finish practice':'Continue','advance()'):`<button type="submit" class="primary">${inspect&&stage<2?'Next step':r.exam?'Submit answer':'Check answer'}</button>${r.exam?'':btn('Hint','showHint()','secondary')}`}</div>
 </form></div></section>${r.exam?'':btn('Replay lesson','intro('+s.level+')','plain')}`;
-if(machine){live();if(good){if($('slider'))$('slider').disabled=true;$('machine').inert=true}}
+if(machine){live();if(good&&$('slider'))$('machine').inert=true}
 $('response').onsubmit=e=>{e.preventDefault();submitQ()};if(good)$('response').querySelector('button').focus({preventScroll:true})
 }
 function choose(i){
@@ -134,11 +161,12 @@ function choose(i){
   sel=parts[i];
   const pins=document.querySelectorAll('.pins .pin'), lines=document.querySelectorAll('.pins .leader');
   pins.forEach((pin,k)=>{
-    pin.classList.toggle('chosen',k===i);
-    pin.setAttribute('aria-pressed',String(k===i));
-    lines[k].classList.toggle('picked',k===i);
+    const active=Number(pin.dataset.part)===i;
+    pin.classList.toggle('chosen',active);
+    pin.setAttribute('aria-pressed',String(active));
+    lines[k].classList.toggle('picked',active);
   });
-  $('selection').textContent='Marker '+'ABCDEFGH'[i]+' selected';
+  $('selection').textContent=selectionText();
 }
 function parseIn(str){return /^(?:\d+(?:\.\d{0,3})?|\.\d{1,3})$/.test(str.trim())?Math.round(Number(str)*1000):null}
 function showHint(){let q=current();tip=hint(q,null,Math.max(1,s.run.tries));$('msg').innerHTML='<div class="hint">'+tip+'</div>';if($('drawing'))draw()}

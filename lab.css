@@ -2,3 +2,15 @@
 @media(max-width:940px){.card{padding:16px;gap:10px}.tile{width:44px;height:44px}.hero{padding:32px 4%}.art{width:66%;right:-14%}.split{grid-template-columns:1fr;gap:20px}.split:not(.visual)>div:nth-child(2){grid-row:1}.split>div{width:100%;max-width:660px;margin:auto}.visual .actions{justify-content:center}.movie{max-height:340px}.hero p{font-size:1rem}.lead{width:54%}.pin{width:29px;height:29px}.bar nav{gap:20px}}
 @media(max-width:740px){.cards{grid-template-columns:1fr}.brand small,#help span{display:none}.brand span{font-size:.95rem}.brand svg{width:32px}.bar{height:63px}.bar nav{gap:13px}.bar nav button{font-size:.87rem}.progress .track{display:none}.hero{display:block;padding:26px 23px 5px;margin-top:17px}.lead{width:100%}.art{position:relative;top:auto;right:auto;transform:rotate(-9deg);width:109%;margin:12px 0 18px 1%}.meta{margin:16px 0;font-size:.83rem}.hero h1{margin-top:10px}.titleRow{margin:23px 0 14px}.titleRow h2{font-size:1.33rem}.card strong{font-size:1.04rem}footer.wrap{display:block}footer span{display:block;margin-top:10px}.movie{gap:10px;min-height:208px;padding:10px}.movie h3{font-size:1.04rem}.movie>svg{width:28px;height:28px}.pins{min-width:575px;margin:12px auto 18px}.quiz:has(.pins)>div:last-child>div:first-child{overflow:auto}.finish button{margin-bottom:10px}.actions button{flex:1 0 auto}.panel{padding:18px}.quiz .endrow{font-size:.88rem}.tag{font-size:.72rem}.contact{max-width:120px}.controls{margin-top:8px}.field input{font-size:1.05rem}}
 @media(max-width:420px){.brand span{display:none}.eyebrow{font-size:.7rem}.meta{font-size:.78rem;gap:4px}.card{padding:15px 12px}.desc{font-size:.86rem}.pin{height:28px;width:28px}.plate{padding:6px}.pins{padding:0}.progress{font-size:.84rem}}
+
+.view-choices{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;margin:0 auto 12px}
+.view-choices button{padding:7px 11px;background:white;color:#31465d;border:1px solid #c5d2de;font-size:.9rem;border-radius:7px}
+.view-choices [aria-pressed=true]{background:#1c456b;color:white;border-color:#1c456b}
+.view-choices button:focus-visible{outline-offset:1px}
+.details .dial{max-width:clamp(290px,40vh,390px)}
+.details .scale-detail{max-width:560px}
+.details .dial+.scale-detail{margin-top:3px;max-width:465px}
+.contact{max-width:255px}
+.step-demo{display:flex;align-items:center;gap:12px;font-size:.94rem;color:#31465d}
+.step-demo svg{width:47%;flex:none}
+@media(max-width:500px){.view-choices button{font-size:.825rem;padding:8px}.step-demo{display:block}.step-demo svg{width:82%}}

@@ -3,9 +3,21 @@
 function specimen(j,contact){
 const line=(x,y,a,b)=>`<path d="M${x} ${y}L${a} ${b}" marker-start="url(#tip)" marker-end="url(#tip)" stroke="#d92240" fill="none" stroke-width="2"/>`;
 let shape=['<circle cx="170" cy="108" r="73"/><circle cx="170" cy="108" r="46" fill="#f5f8fc"/>','<path d="M70 45H119V133H220V45H270V174H70Z"/>','<path d="M60 119H170V51H276V176H60Z"/>'][Math.max(0,j-1)];
-let svg=[line(97,108,243,108),line(124,108,216,108),line(170,45,170,133),line(130,51,130,119)][j];
-let tools=['M97 120V18H243V120','M124 92V108M216 92V108','M118 45H222M170 45V133','M80 119H158V51H217'][j];
-return `<svg viewBox="0 0 340 201" width="320" style="max-width:100%;display:block;margin:auto" role="img" aria-label="Highlighted dimension on the part">
+const extensions=(d)=>`<path d="${d}" stroke="#a13549" stroke-width="1.3" stroke-dasharray="4 2" fill="none"/>`;
+let svg=[
+  extensions('M97 111V196M243 111V196')+line(97,192,243,192),
+  contact?extensions('M124 112V196M216 112V196')+line(124,192,216,192):line(124,108,216,108),
+  extensions('M225 45H305M220 133H305')+line(300,45,300,133),
+  extensions('M166 51H24M57 119H24')+line(29,51,29,119)
+][j];
+let tools=[
+  'M93 114V22H247V114',
+  'M128 96V113M212 96V113',
+  'M94 41H246M170 41V130',
+  'M75 115H139V24M203 47H258M203 47V24'
+][j];
+if(contact&&j===3)svg+='<path d="M139 24H203" stroke="#14765f" fill="none" stroke-width="7"/>';
+return `<svg viewBox="0 0 340 201" width="340" style="max-width:100%;display:block;margin:auto" role="img" aria-label="${['Outside diameter','Inside diameter','Pocket depth','Height difference between two ledges'][j]}">
 <defs><marker id="tip" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto-start-reverse"><path d="M0 0L6 3L0 6Z" fill="#d92240"/></marker><pattern id="cut" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#bfd3e6"/><path d="M0 9L9 0" stroke="#98b2ca"/></pattern></defs>
 <g fill="url(#cut)" stroke="#395675" stroke-width="2">${shape}</g>${contact?`<path d="${tools}" stroke="#14765f" stroke-width="7" fill="none"/>`:''}${svg}</svg>`
 }
@@ -15,9 +27,32 @@ function face(v,offset=0){
 return `<circle r="108" fill="url(#rim)" stroke="#596575" stroke-width="2"/><circle r="106" stroke="#748191" fill="none" stroke-dasharray="1 2.6" stroke-width="3"/>
 <circle r="101" fill="url(#glass)" stroke="#eeeee4" stroke-width="5"/>
 <g transform="rotate(${offset*3.6})">${seq(100,i=>`<path transform="rotate(${i*3.6})" d="M0 -96v${i%5?10:i%10?14:17}" stroke="#1a2836" stroke-width="${i%5?1:1.6}"/>`)}
-${seq(10,i=>`<text transform="rotate(${i*36})" y="-65" text-anchor="middle" font-size="16" fill="#172132">${i*10}</text>`)}
-<g fill="#24313b" text-anchor="middle"><text y="-33" font-size="12">↦↤ 0.001″</text><text y="35" fill="#376e94" font-size="11">NEW</text><text y="48" font-size="10" fill="#376e94">SHOCK-PROOF</text></g></g>
-<path d="M-1.6 30 L-2.2 -8 L0 -96 L2.2 -8 L1.6 30 Z" transform="rotate(${(v%100)*3.6})" fill="#141822" stroke="#141822" stroke-width=".7"/><circle r="7" fill="url(#steel)" stroke="#303948" stroke-width="2"/><circle r="3" fill="#1e2632"/>`
+<g fill="#42627b" text-anchor="middle" font-size="10"><text y="41">SHOCK-PROOF</text></g></g>
+<g transform="rotate(${(v%100)*3.6})">
+  <path d="M-1.5 24L-2.1 -7L-1 -79H1L2.1 -7L1.5 24Z" fill="#152031" stroke="#fff" stroke-width=".65"/>
+  <path d="M-3.3 -77L0 -96L3.3 -77Z" fill="#bd122d" stroke="#960922" stroke-width=".4"/>
+</g>
+<circle r="7" fill="url(#steel)" stroke="#303948" stroke-width="2"/><circle r="3" fill="#1e2632"/>
+<g transform="rotate(${offset*3.6})" fill="#132233" stroke="#f6f7f1" stroke-width="3" paint-order="stroke" stroke-linejoin="round">
+<text y="-32" font-size="10" text-anchor="middle" fill="#314f68" stroke-width="1.6">0.001″</text>
+${seq(10,i=>`<text transform="rotate(${i*36})" y="-62" text-anchor="middle" font-size="16">${i*10}</text>`)}
+</g>`
+}
+// Only label divisions already reached, so a partially exposed digit cannot suggest an extra tenth.
+function inchMarks(v,left=-Infinity,detail=false){
+  return seq(detail?Math.floor(v/100)+1:61,i=>116+15.6*i-left<(i%10?10:13)||(i>Math.floor(v/100)&&i<Math.floor(v/100)+3)?'':`<path d="M${116+15.6*i} 198v-${i%10?14:29}" stroke="#1e2d3c" stroke-width="${i%10?1:1.6}"/><text x="${114+15.6*i}" y="${i%10?181:184}" font-size="${i%10?11:16}" text-anchor="end" font-weight="${i%10?500:700}">${i%10||i/10}</text>`)
+}
+function edgeMark(x){
+  return `<path d="M${x+1.75} 163v37" stroke="#c72338" stroke-width="1.5"/><path d="M${x} 201l-5 9h10Z" fill="#c72338"/>`
+}
+function scaleDetail(v){
+  const x=116+v*.156;
+  return `<svg viewBox="${x-180} 156 210 59" class="instrument scale-detail" role="img" aria-label="Enlarged inch scale and red reference edge" font-family="Arial,sans-serif" xmlns="http://www.w3.org/2000/svg">
+    <rect x="84" y="164" width="1040" height="36" fill="#fffffb" stroke="#657381"/>
+    <g fill="#172435">${inchMarks(v,x-180,true)}</g>
+    <rect x="${x+.85}" y="159" width="37" height="41" fill="#c5d1dd"/>
+    ${edgeMark(x)}
+  </svg>`
 }
 function instrument(v,mode='full',offset=0,hi='',hero=false,bounds=null){
 let x=116+v*.156,cx=x+119,dial=mode==='dial',beam=mode==='beam',close=mode==='zoom'||beam;
@@ -36,10 +71,10 @@ ${dial?face(v,offset):`<g stroke="#657381" stroke-width="1">
 <path d="M35 115H116V200H35Z" fill="url(#flat)"/><path d="M35 120H116" stroke="#fff"/>
 </g>
 <g fill="#202f3f">${seq(151,i=>`<path d="M${116+i*156/25.4} 119v${i%10?5:11}" stroke="#394453" stroke-width=".65"/>${i%10?'':`<text x="${119+i*156/25.4}" y="130" font-size="9">${i/10}</text>`}`)}
-${seq(61,i=>i>Math.floor(v/100)&&i<Math.floor(v/100)+3?'':`<path d="M${116+15.6*i} 198v-${i%10?15:29}" stroke="#1e2d3c" stroke-width="${i%10?1:1.6}"/><text x="${114+15.6*i}" y="${i%10?181:185}" font-size="${i%10?11:18}" text-anchor="end" font-weight="${i%10?400:700}">${i%10||i/10}</text>`)}
+${inchMarks(v,close?x-196:-Infinity)}
 <text x="1075" y="188" font-size="12">in</text><text x="1052" y="130" font-size="10">cm</text></g>
 <g transform="translate(${x} 0)" stroke="#636f7e" stroke-width="1.2">
-<path d="M-23 115V21L10 63L34 115Z" fill="${mark('inside')}"/>
+<path d="M-23 78V21L10 63L34 115H0V78Z" fill="${mark('inside')}"/>
 <path d="M0 185V365L38 330L84 224V192Z" fill="${mark('outside')}"/>
 <path d="M0 202H28V310L19 320V347L0 365Z" fill="url(#flat)"/>
 <path d="M0 81H238V233H23L0 213Z" fill="url(#flat)"/>
@@ -48,8 +83,10 @@ ${seq(61,i=>i>Math.floor(v/100)&&i<Math.floor(v/100)+3?'':`<path d="M${116+15.6*
 ${[[104,20],[192,230]].map(([a,b])=>`<g transform="translate(${a} ${b})"><rect x="7" y="0" width="15" height="${a===104?62:25}" fill="url(#flat)"/><g transform="translate(0 ${a===104?0:14})"><rect width="29" height="23" rx="3" fill="url(#flat)"/><rect width="29" height="23" fill="url(#knurl)"/></g></g>`).join('')}
 </g>
 ${beam?`<rect x="${x+6}" y="68" width="218" height="186" rx="12" fill="#33485c"/><text x="${cx}" y="165" text-anchor="middle" font-size="14" fill="#fff">Dial covered</text>`:`<g transform="translate(${cx} 154)">${face(v,offset)}</g>`}
-${hi==='edge'||close?`<path d="M${x} 163v40" stroke="#c72338" stroke-width="1.4"/><path d="M${x} 204l-5 9h10Z" fill="#c72338"/>`:''}
-${hi==='step'?`<path stroke="#ffa322" stroke-width="6" d="M35 115v84M${x} 86v29"/>`:''}
+${hi==='edge'||close?edgeMark(x):''}
+${hi==='step'?`<path stroke="#d65b00" stroke-width="7" d="M35 115v84M${x} 81v34"/>`:''}
+${hi==='outside'?`<path stroke="#d65b00" stroke-width="6" d="M116 205v159M${x} 205v159"/>`:''}
+${hi==='inside'?`<path stroke="#d65b00" stroke-width="6" d="M93 22v52M${x-23} 22v52"/>`:''}
 ${hero?`<g fill="#ff7882" stroke="#ff7882" stroke-width="2"><path d="M116 375v35m${v*.156} 0v-35M116 394H${x}"/><path d="M116 394l13 -5v10ZM${x} 394l-13 -5v10Z"/><rect x="${(116+x)/2-64}" y="376" width="128" height="38" rx="6" fill="#192d43" stroke="none"/><text text-anchor="middle" x="${(116+x)/2}" y="403" font-size="27" font-family="monospace" stroke="none" fill="white">${fmt(v)}″</text></g>`:''}`}
 </svg>`
 }
