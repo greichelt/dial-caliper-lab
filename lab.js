@@ -52,7 +52,7 @@ if(i===1)explore(0);if([2,4,5].includes(i))live()
 }
 function watch(i){if(location.protocol==='file:'){window.open('https://www.youtube.com/watch?v='+videos[i][0],'_blank','noopener');return}$('movie').innerHTML=`<iframe title="${videos[i][1]}" allowfullscreen allow="autoplay; encrypted-media; fullscreen" src="https://www.youtube-nocookie.com/embed/${videos[i][0]}?autoplay=1&rel=0"></iframe>`}
 function explore(j){$('explore').innerHTML=`<div class="plate">${instrument(1770,'full',0,keys[j])}</div><div class="actions">${surfaces.map((x,i)=>btn(x,'explore('+i+')',i===j?'dark':'secondary')).join('')}</div><p>${notes[j]}</p>`}
-function free(){if(s.run?.exam)return;nav('free');pos=1437;zoom=false;unit=0;scratch=0;app.innerHTML=`<div class="endrow"><h2>Practice lab</h2>${btn('Back to training','home()','secondary')}</div><section class="panel"><p>Drag the moving jaw, use the slider or fine-tune with the buttons. Try crossing a whole inch.</p><div id="machine"></div><div id="answer"></div><div class="actions">${btn('Challenge me','challenge()','dark')}${btn('Show breakdown','scratch=0;live()','secondary')}${btn('Close jaws','change(0)','secondary')}</div></section>`}
+function free(){if(s.run?.exam)return;nav('free');pos=1437;zoom=false;unit=0;scratch=0;app.innerHTML=`<div class="endrow"><h2>Practice lab</h2>${btn('Back to training','home()','secondary')}</div><section class="panel"><p>Drag the moving jaw, use the slider or fine-tune with the buttons. Try crossing a whole inch.</p><div id="machine"></div><div id="answer"></div><div class="actions">${btn('Challenge me','challenge()','dark')}${btn('Show breakdown','scratch=0;live()','secondary')}${btn('Close jaws','change(0)','secondary')}</div></section>`;live()}
 function challenge(){scratch=val();change(0)}
 function controls(lo,hi,stepLabel){
 return `<div class="controls">${btn('−1','change(pos-1)','secondary')}<input type="range" aria-label="${stepLabel}" min="${lo}" max="${hi}" step="1" value="${pos}" oninput="change(+this.value)" id="slider">${btn('+1','change(pos+1)','secondary')}</div><div class="small center">${stepLabel} · Each step moves one tick</div>`}
@@ -98,7 +98,7 @@ ${inspect&&stage===1?'<div class="choices">'+['Close around the outside','Open a
 ${number?`${inspect?'<div class="contact">'+specimen(q.j,true)+'</div>':''}${guided?'<p>Enter each part in inches, then add.</p>'+['Whole inches','Tenths only','Dial only'].map((x,i)=>`<label class="field">${x}<input required inputmode="decimal" id="g${i}" placeholder="0.000"></label>`).join(''):''}<label class="field">${q.m==='dial'?'Dial value':q.m==='beam'?'Scale value':'Measurement'} (in)<input id="num" inputmode="decimal" required placeholder="0.000" maxlength="12" value="${good?fmt(q.a):''}"></label>`:''}
 ${q.t==='set'||q.t==='zero'?'<p>Use the slider for large moves and the buttons for a single tick.</p>':''}
 </fieldset>
-<div role="status" id="msg">${good?'<div class="ok"><b>Correct.</b> '+feedback+'</div>':tip?'<div class="hint">'+tip+'</div>':''}</div>
+<div role="status" id="msg" aria-live="polite">${good?'<div class="ok"><b>Correct.</b> '+feedback+'</div>':tip?'<div class="hint">'+tip+'</div>':''}</div>
 <div class="actions">${good?btn(r.i===r.list.length-1?'Finish practice':'Continue','advance()'):`<button type="submit" class="primary">${inspect&&stage<2?'Next step':r.exam?'Submit answer':'Check answer'}</button>${r.exam?'':btn('Hint','showHint()','secondary')}`}</div>
 </form></div></section>${r.exam?'':btn('Replay lesson','intro('+s.level+')','plain')}`;
 if(machine){live();if(good){if($('slider'))$('slider').disabled=true;$('machine').inert=true}}
@@ -134,7 +134,7 @@ let i=+$('response').querySelector('input:checked').value;
 if(i!==q.j)q.wrong=true;
 if(i!==q.j&&!r.exam){q.wrong=false;return miss(q,null)}
 stage++;r.stage=stage;tip='';save();return renderQ()}
-if(q.t==='choice')n=q.o[+$('response').querySelector('input:checked').value];
+if(q.t==='choice'){n=q.o[+$('response').querySelector('input:checked').value];sel=n}
 else if(q.t==='part'){if(!sel)return problem('Select a letter first.');n=sel}
 else if(q.t==='set'||q.t==='zero')n=pos;
 else {n=parseIn($('num').value);if(n===null)return problem('Enter inches as a decimal with up to three places, such as 0.125.');
@@ -154,7 +154,7 @@ let e=extra(q.k,q);for(let j=0;j<20&&(e.p===q.p&&e.a===q.a||i&&e.p===r.list[r.i+
 r.list.splice(r.i+1,0,{...e,follow:true})}
 tip+=' You’ll get '+count+' more question'+(count===1?'':'s')+' to practice this.'}
 if((!q.follow&&r.tries===3&&q.t!=='choice')||(q.follow&&r.tries===3))r.list.splice(r.i+1,0,{...extra(q.k,q),follow:true});
-save();if(r.tries===3)renderQ();else {problem(tip);if($('drawing'))draw()}
+save();if(r.tries===3||r.tries===1&&!q.follow&&q.t==='choice')renderQ();else {problem(tip);if($('drawing'))draw()}
 }
 function advance(){
 let r=s.run;r.i++;r.tries=0;r.stage=0;

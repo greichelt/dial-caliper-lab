@@ -36,7 +36,7 @@ ${dial?face(v,offset):`<g stroke="#657381" stroke-width="1">
 <path d="M35 115H116V200H35Z" fill="url(#flat)"/><path d="M35 120H116" stroke="#fff"/>
 </g>
 <g fill="#202f3f">${seq(151,i=>`<path d="M${116+i*156/25.4} 119v${i%10?5:11}" stroke="#394453" stroke-width=".65"/>${i%10?'':`<text x="${119+i*156/25.4}" y="130" font-size="9">${i/10}</text>`}`)}
-${seq(Math.min(61,1+Math.floor(v/100)),i=>`<path d="M${116+15.6*i} 198v-${i%10?15:29}" stroke="#1e2d3c" stroke-width="${i%10?1:1.6}"/><text x="${114+15.6*i}" y="${i%10?181:185}" font-size="${i%10?11:18}" text-anchor="end" font-weight="${i%10?400:700}">${i%10||i/10}</text>`)}
+${seq(61,i=>i>Math.floor(v/100)&&i<Math.floor(v/100)+3?'':`<path d="M${116+15.6*i} 198v-${i%10?15:29}" stroke="#1e2d3c" stroke-width="${i%10?1:1.6}"/><text x="${114+15.6*i}" y="${i%10?181:185}" font-size="${i%10?11:18}" text-anchor="end" font-weight="${i%10?400:700}">${i%10||i/10}</text>`)}
 <text x="1075" y="188" font-size="12">in</text><text x="1052" y="130" font-size="10">cm</text></g>
 <g transform="translate(${x} 0)" stroke="#636f7e" stroke-width="1.2">
 <path d="M-23 115V21L10 63L34 115Z" fill="${mark('inside')}"/>
@@ -45,7 +45,7 @@ ${seq(Math.min(61,1+Math.floor(v/100)),i=>`<path d="M${116+15.6*i} 198v-${i%10?1
 <path d="M0 81H238V233H23L0 213Z" fill="url(#flat)"/>
 <path d="M0 103H238M0 215H238" stroke="#9aa8b5"/>
 <path d="M202 213h67v30h-67z" fill="url(#steel)"/><circle cx="265" cy="241" r="26" fill="url(#rim)"/>
-${[[104,20],[192,236]].map(([a,b])=>`<g transform="translate(${a} ${b})"><rect x="7" y="7" width="15" height="54" fill="url(#flat)"/><rect y="0" width="29" height="23" rx="3" fill="url(#flat)"/><rect width="29" height="23" fill="url(#knurl)"/></g>`).join('')}
+${[[104,20],[192,230]].map(([a,b])=>`<g transform="translate(${a} ${b})"><rect x="7" y="0" width="15" height="${a===104?62:25}" fill="url(#flat)"/><g transform="translate(0 ${a===104?0:14})"><rect width="29" height="23" rx="3" fill="url(#flat)"/><rect width="29" height="23" fill="url(#knurl)"/></g></g>`).join('')}
 </g>
 ${beam?`<rect x="${x+6}" y="68" width="218" height="186" rx="12" fill="#33485c"/><text x="${cx}" y="165" text-anchor="middle" font-size="14" fill="#fff">Dial covered</text>`:`<g transform="translate(${cx} 154)">${face(v,offset)}</g>`}
 ${hi==='edge'||close?`<path d="M${x} 163v40" stroke="#c72338" stroke-width="1.4"/><path d="M${x} 204l-5 9h10Z" fill="#c72338"/>`:''}

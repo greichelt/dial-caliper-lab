@@ -63,7 +63,7 @@ function extra(k,old={}){
 switch(k){
 case 'use':if(old.t==='zero')return zero();return mc(pick(([5,6,7,9,12,13].includes(old.idx)?[5,6,7,9,12,13]:[0,1,2,3,4,8,10,11,14,15]).filter(x=>x!==old.idx)))
 case 'surface':return surface((old.idx+pick([4,8]))%12)
-case 'part':{let q=part(rand(8));q.p='Which part matches this description? '+purposes[q.idx];return q}
+case 'part':{let q=part(old.idx??rand(8));q.p='Which part matches this description? '+purposes[q.idx];return q}
 case 'beam':return number(k,100*(1+rand(47)))
 case 'dial':return number(k,rand(100),old.t==='set')
 case 'edge':return number(k,edge())
