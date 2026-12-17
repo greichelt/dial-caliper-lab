@@ -19,9 +19,9 @@ ${seq(10,i=>`<text transform="rotate(${i*36})" y="-65" text-anchor="middle" font
 <g fill="#24313b" text-anchor="middle"><text y="-33" font-size="12">↦↤ 0.001″</text><text y="35" fill="#376e94" font-size="11">NEW</text><text y="48" font-size="10" fill="#376e94">SHOCK-PROOF</text></g></g>
 <path d="M-1.6 30 L-2.2 -8 L0 -96 L2.2 -8 L1.6 30 Z" transform="rotate(${(v%100)*3.6})" fill="#141822" stroke="#141822" stroke-width=".7"/><circle r="7" fill="url(#steel)" stroke="#303948" stroke-width="2"/><circle r="3" fill="#1e2632"/>`
 }
-function instrument(v,mode='full',offset=0,hi='',hero=false){
+function instrument(v,mode='full',offset=0,hi='',hero=false,bounds=null){
 let x=116+v*.156,cx=x+119,dial=mode==='dial',beam=mode==='beam',close=mode==='zoom'||beam;
-let box=dial?'-120 -120 240 240':close?`${x-196} 21 475 263`:hero?'5 -5 1250 425':`0 0 ${Math.max(1245,1170+v*.156)} 406`;
+let box=bounds?bounds.join(' '):dial?'-120 -120 240 240':close?`${x-196} 21 475 263`:hero?'5 -5 1250 425':`0 0 ${Math.max(1245,1170+v*.156)} 406`;
 let mark=k=>hi===k?'#ffba42':'url(#steel)';
 return `<svg class="instrument ${dial?'dial':''} ${close?'closeup':''}" role="img" aria-label="Manual inch caliper, ${dial?'dial view':beam?'main scale':close?'reference edge and dial':'full tool'}" viewBox="${box}" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif">
 <defs>${[['steel','#7f8e9e #dae1e6 #f9fafc #c9d2da #a1aeb8 #e8edef #7c8a98'],['rim','#707e8a #fbfaf4 #b8c3c9 #fffef8 #929fa9'],['flat','#f4f6f7 #bbc5ce #f3f6f6 #b9c2ca'],['glass','#fffef7 #f5f6ef #e0e5e3']].map(([id,colors])=>{let c=colors.split(' ');return `<linearGradient id="${id}" x2="${id==='steel'?0:1}" y2="${id==='flat'?0:1}">${c.map((a,i)=>`<stop offset="${i/(c.length-1)}" stop-color="${a}"/>`).join('')}</linearGradient>`}).join('')}

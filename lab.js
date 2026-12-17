@@ -79,9 +79,34 @@ nav('quiz');let r=s.run,q=current();sel='';tip='';good=false;stage=r.stage||0;fe
 if(r.tries&&!r.exam)tip=hint(q,null,r.tries);
 renderQ()
 }
+// Place labels and leader tips in the same coordinate system as the tool.
+// Keep A–H in the same order as parts[] so existing attempts still work.
 function pins(){
-let xy=[[65,290],[99,72],[1256,176],[36,155],[338,182],[457,129],[457,35],[603,242]];
-return `<div class="plate pins">${instrument(1420)}${xy.map(([x,y],i)=>`<button type="button" class="pin ${sel===parts[i]?'chosen':''}" style="left:${x/13.915}%;top:${y/4.06}%" onclick="choose(${i})" aria-label="Marker ${'ABCDEFGH'[i]}">${'ABCDEFGH'[i]}</button>`).join('')}</div>`
+  const v=1420, slide=116+v*.156;
+  const bounds=[-130,-118,1530,536];
+  const [left,topY,w,h]=bounds;
+  const markers=[
+    [196,342,119,302],                // A  Outside jaw
+    [155,-53,92,46],                 // B  Inside jaw
+    [1257,55,1257,169],              // C  Depth rod
+    [-59,155,33,155],                // D  Step face
+    [235,249,slide-2,199],           // E  Reference edge
+    [640,-34,slide+192,76],          // F  Dial rim
+    [slide+118.5,-54,slide+118.5,18],// G  Slide lock
+    [730,337,slide+287,258]          // H  Thumb wheel
+  ];
+  const leaders=markers.map(([x,y,tx,ty],i)=>{
+    const length=Math.hypot(x-tx,y-ty), angle=Math.atan2(ty-y,tx-x)*180/Math.PI;
+    return `<g class="leader ${sel===parts[i]?'picked':''}" transform="translate(${tx} ${ty}) rotate(${angle})">
+      <path d="M-${length} 0H-12" fill="none" stroke="currentColor" stroke-width="3.5"/>
+      <path d="M0 0L-18 -7V7Z" fill="currentColor"/></g>`;
+  }).join('');
+  const buttons=markers.map(([x,y],i)=>{
+    const letter='ABCDEFGH'[i], active=sel===parts[i];
+    return `<button type="button" class="pin ${active?'chosen':''}" style="left:${100*(x-left)/w}%;top:${100*(y-topY)/h}%" onclick="choose(${i})" aria-label="Marker ${letter}" aria-pressed="${active}" ${good?'disabled':''}>${letter}</button>`;
+  }).join('');
+  return `<div class="plate pins">${instrument(v,'full',0,'',false,bounds)}
+    <svg class="leaders" aria-hidden="true" viewBox="${bounds.join(' ')}">${leaders}</svg>${buttons}</div>`;
 }
 function renderQ(){
 let r=s.run,q=current(),inspect=q.t==='inspect',pickSurface=inspect&&stage===0,number=q.t==='number'||inspect&&stage===2, machine=number&&q.v!=null||q.t==='set'||q.t==='zero', options=pickSurface?surfaces:q.o;
@@ -93,7 +118,7 @@ app.innerHTML=levelHeader(s.level,r.review?'Targeted practice':r.exam?'Exam':'Pr
 <div class="${visual&&q.t!=='part'?'split visual':''}"><div>${visual}</div>
 <form id="response" autocomplete="off"><fieldset ${good?'disabled':''}>
 ${options?`<div class="choices">${options.map((o,i)=>`<label><input type="radio" name="option" value="${i}" ${sel===o?'checked':''} required><span>${o}</span></label>`).join('')}</div>`:''}
-${q.t==='part'?'<p id="selection" class="center">'+(sel?'Marker '+ 'ABCDEFGH'[parts.indexOf(sel)]+' selected':'Choose a letter on the tool.')+'</p>':''}
+${q.t==='part'?'<p id="selection" class="center">'+(sel?'Marker '+ 'ABCDEFGH'[parts.indexOf(sel)]+' selected':'Choose the letter that points to the part.')+'</p>':''}
 ${inspect&&stage===1?'<div class="choices">'+['Close around the outside','Open against the inner walls','Rest on the rim and extend down','Rest shoulders on the two ledges'].map((x,i)=>`<label><input type="radio" name="position" value="${i}" required>${x}</label>`).join('')+'</div>':''}
 ${number?`${inspect?'<div class="contact">'+specimen(q.j,true)+'</div>':''}${guided?'<p>Enter each part in inches, then add.</p>'+['Whole inches','Tenths only','Dial only'].map((x,i)=>`<label class="field">${x}<input required inputmode="decimal" id="g${i}" placeholder="0.000"></label>`).join(''):''}<label class="field">${q.m==='dial'?'Dial value':q.m==='beam'?'Scale value':'Measurement'} (in)<input id="num" inputmode="decimal" required placeholder="0.000" maxlength="12" value="${good?fmt(q.a):''}"></label>`:''}
 ${q.t==='set'||q.t==='zero'?'<p>Use the slider for large moves and the buttons for a single tick.</p>':''}
@@ -104,7 +129,17 @@ ${q.t==='set'||q.t==='zero'?'<p>Use the slider for large moves and the buttons f
 if(machine){live();if(good){if($('slider'))$('slider').disabled=true;$('machine').inert=true}}
 $('response').onsubmit=e=>{e.preventDefault();submitQ()};if(good)$('response').querySelector('button').focus({preventScroll:true})
 }
-function choose(i){if(!good){sel=parts[i];renderQ()}}
+function choose(i){
+  if(good)return;
+  sel=parts[i];
+  const pins=document.querySelectorAll('.pins .pin'), lines=document.querySelectorAll('.pins .leader');
+  pins.forEach((pin,k)=>{
+    pin.classList.toggle('chosen',k===i);
+    pin.setAttribute('aria-pressed',String(k===i));
+    lines[k].classList.toggle('picked',k===i);
+  });
+  $('selection').textContent='Marker '+'ABCDEFGH'[i]+' selected';
+}
 function parseIn(str){return /^(?:\d+(?:\.\d{0,3})?|\.\d{1,3})$/.test(str.trim())?Math.round(Number(str)*1000):null}
 function showHint(){let q=current();tip=hint(q,null,Math.max(1,s.run.tries));$('msg').innerHTML='<div class="hint">'+tip+'</div>';if($('drawing'))draw()}
 function hint(q,n,tries){
