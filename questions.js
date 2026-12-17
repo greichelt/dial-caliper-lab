@@ -11,14 +11,8 @@ const levels=[
 const videos={0:['yy0dRXkUF94','Dial Caliper 101','AJAC · Advanced Manufacturing Apprenticeships'],3:['7TV90CDS3f0','How Do You Read Measurements Taken With Dial Calipers?','Travers Tool Co.']};
 // Each lesson teaches the words and steps that its questions use.
 const lessons=[
-['How does a dial caliper work?',
-'A dial caliper measures small distances more precisely than a ruler. Watch how the instructor measures one metal part four ways. Then look for two screws that do different jobs.',
-'<b>Read in two steps.</b> The beam is the long bar with a scale. The edge of the moving slide shows 1.600 inches in the video. The dial points to 50. That adds 50 thousandths (0.050 inch). Together they make <b>1.650 inches</b>.',
-'<b>Measure across.</b> Close the large lower jaws around the part to measure its width. Spread the small upper jaws inside the hole to measure the opening.',
-'<b>Measure down.</b> The thin rod at the end reaches the bottom of a hole. For a step, the instructor turns the tool over. Two flat surfaces on the back touch two different levels.',
-'<b>Move the jaws.</b> Roll the thumb wheel to open or close the jaws slowly. Keep them straight and use a light touch.',
-'<b>Check zero.</b> Wipe the jaws and close them gently. If the pointer misses 0, clean and check again. If it still misses, loosen the lower screw (bezel nut). Turn the ring until 0 lines up with the pointer. Tighten the screw and recheck.',
-'<b>Hold a size.</b> The upper screw (lock nut) holds the slide still so the gap stays the same. Loosen it before moving the jaws.'],
+['How do dial calipers work?',
+'A dial caliper is a tool that measures small distances more precisely than a ruler.'],
 ['What touches the part?',
 'Choose a name to see a close-up. Look for the highlighted surfaces or control. The blue shape is the part you are measuring.',
 'Keep the tool straight. A light touch is enough. For a round opening, measure through the center. That distance is the <b>inside diameter</b>.',

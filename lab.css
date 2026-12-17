@@ -35,3 +35,9 @@
 .clip{display:inline-block;color:#164975;text-underline-offset:3px;font-size:.92rem;font-weight:600;padding:10px 0}
 .quiz .clip{margin-top:8px}
 @media(max-width:940px){.split.parts-lesson>div:nth-child(2){grid-row:auto}.part-view svg{max-height:270px}.part-menu>div>div{gap:4px}}
+
+.first-lesson{max-width:820px;margin-inline:auto}
+.first-lesson .panel{padding:clamp(16px,2.3vw,30px)}
+.first-lesson h2{margin-bottom:8px}
+.first-lesson .movie{width:100%;max-height:none}
+.first-lesson .actions{justify-content:space-between;gap:14px}

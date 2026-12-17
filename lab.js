@@ -70,13 +70,23 @@ function levelHeader(i,sub){return `<div class="endrow"><button class="plain" on
 function intro(i){
 nav('intro');view=i;unit=0;zoom=true;pos=[0,1437,27,1437,1437,1099,0,0][i];
 scratch=0;sel="";good=false;tip="";let [title,...steps]=lessons[i],video=videos[i],replay=i<s.level&&!(s.run?.review&&mode==='intro'&&i===skillLesson(current()));
+const nextAction=replay?btn('Back to training','home()','secondary'):s.run?btn('Resume questions','resume()'):btn(i===7?'Begin exam':'Start questions','start('+i+')');
+const player=video?`<div id="movie" class="movie">${icon('video',48)}<h3>${video[1]}</h3><span>${video[2]}</span>${btn('Play video','watch('+i+')','light')}</div>`:'';
+const videoLink=video?`<a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${video[0]}">Open on YouTube</a>`:'';
+if(i===0){
+ app.innerHTML=`<div class="first-lesson">${levelHeader(i,levels[i][2]+' min')}
+ <section class="panel"><h2>${title}</h2><p>${steps[0]}</p>
+ ${player}
+ <div class="actions">${nextAction}<span class="small">${videoLink}</span></div></section></div>`;
+ return
+}
 app.innerHTML=levelHeader(i,levels[i][2]+' min')+`<section class="panel"><div class="split${i===1?' parts-lesson':''}"><div><div class="tag red">${video?'Watch & explore':i===7?'Final check':'Explore'}</div><h2>${title}</h2><p>${steps[0]}</p><ol class="steps">${steps.slice(1).map(x=>'<li>'+x+'</li>').join('')}</ol>
 ${i===1?`<div class="part-menu">${['Measure','Read','Adjust'].map((name,g)=>'<div><b>'+name+'</b><div>'+parts.map((a,j)=>(j<4?0:j<6?1:2)===g?'<button type="button" aria-pressed="false" data-feature="'+j+'" onclick="explore('+j+')">'+a+'</button>':'').join('')+'</div></div>').join('')}</div>`:''}
 ${i===7?'<p>After you pass, type your name to make your PDF. Turn it in on Google Classroom.</p>':''}
 </div>
-<div>${video?`<div id="movie" class="movie">${icon('video',48)}<h3>${video[1]}</h3><span>${video[2]}</span>${btn('Play video','watch('+i+')','light')}</div><p class="small">If the video will not play, use the steps in this lesson. <a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${video[0]}">Open on YouTube</a></p>${i===3?'<div class="plate">'+scaleDetail(1437)+'</div><p class="small">The big 1 and four small marks give 1.400 inches. Stop at 4 because the edge is short of 5.</p>':'<div class="plate">'+instrument(0,'zoom')+'</div><p class="small">Here the jaws are closed and the red tip points to 0. In Level 2 you can see each screw up close.</p>'}`:
+<div>${video?`${player}<p class="small">If the video will not play, use the steps in this lesson. ${videoLink}</p><div class="plate">${scaleDetail(1437)}</div><p class="small">The big 1 and four small marks give 1.400 inches. Stop at 4 because the edge is short of 5.</p>`:
 i===1?`<div id="explore" aria-live="polite"></div>`:i===6?`<div class="plate">${specimen(2,true)}</div><p>The green bar rests flat on the rim. The rod reaches the bottom. The red arrow shows the depth.</p>`:i===7?`<div class="movie">${icon('award',65)}<h3>14 / 15 to pass</h3>Get all 8 required readings right.</div>`:`<div id="machine"></div><div id="answer"></div>`}</div></div>
-<div class="actions">${replay?btn('Back to training','home()','secondary'):s.run?btn('Resume questions','resume()'):btn(i===7?'Begin exam':'Start questions','start('+i+')')}</div></section>`;
+<div class="actions">${nextAction}</div></section>`;
 if(i===1)explore(0);if([2,4,5].includes(i))live()
 }
 function watch(i){if(location.protocol==='file:'){window.open('https://www.youtube.com/watch?v='+videos[i][0],'_blank','noopener');return}$('movie').innerHTML=`<iframe title="${videos[i][1]}" allowfullscreen allow="autoplay; encrypted-media; fullscreen" src="https://www.youtube-nocookie.com/embed/${videos[i][0]}?autoplay=1&rel=0"></iframe>`}
