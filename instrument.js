@@ -129,3 +129,114 @@ function partPicture(i){
   }
   return '<div class="plate part-view">'+drawing.replace(/aria-label="[^"]*"/,'aria-label="'+descriptions[i]+'"')+'</div>';
 }
+
+// Dimension drawings show the target on the workpiece without naming the tool to use.
+function workpiece(kind,q={}){
+ const ink='#2b4e6d', face='#b6d3e9', top='#e0f0fc', side='#799fc0', red='#bf1938';
+ const path=(d,fill,stroke=ink,w=1.8)=>`<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${w}" stroke-linejoin="round"/>`;
+ const circle=(x,y,r,fill)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${ink}" stroke-width="1.8"/>`;
+ const label=(x,y,t)=>`<text x="${x}" y="${y}" fill="#193852" text-anchor="middle" font-size="14" font-weight="600">${t}</text>`;
+ const guide=d=>`<path d="${d}" fill="none" stroke="#9e4356" stroke-width="1.35" stroke-dasharray="4 3"/>`;
+ function dim(x1,y1,x2,y2){
+   const len=Math.hypot(x2-x1,y2-y1);
+   return `<g transform="translate(${x1} ${y1}) rotate(${Math.atan2(y2-y1,x2-x1)*180/Math.PI})" fill="${red}">
+    <path d="M1 0H${len-1}" stroke="white" stroke-width="5"/>
+    <path d="M1 0H${len-1}" stroke="${red}" stroke-width="2.7"/>
+    <path d="M0 0L11 -5V5Z M${len} 0l-11 -5v10Z"/></g>`;
+ }
+ const plate=(body,description)=>`<div class="plate workpiece"><svg viewBox="0 0 360 216" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${description}" font-family="Arial,sans-serif">${body}</svg></div>`;
+ const block=(wood=false)=>path('M78 81L126 45H292L244 81Z',wood?'#f7e3bd':top)
+   +path('M244 81L292 45V130L244 166Z',wood?'#c69359':side)
+   +path('M78 81H244V166H78Z',wood?'#e9be86':face)
+   +(wood?path('M87 99Q114 109 155 99T235 99M87 145Q135 135 183 145T235 145M107 125Q158 104 200 125Q148 136 107 125Z','none','#b5824c',1.25):'');
+ const width=()=>guide('M78 170V198M244 170V198')+dim(78,191,244,191);
+ const section=d=>'<defs><pattern id="section" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#c8dff1"/><path d="M0 8L8 0" stroke="#93b5d0"/></pattern></defs>'+path(d,'url(#section)');
+ const ring=(r,h)=>circle(180,108,r,face)+circle(180,108,h,'#fff')+dim(180-h,108,180+h,108);
+ const depth=(left,right,y,bottom)=>guide(`M${left+3} ${y}H313M${right+3} ${bottom}H313`)+dim(305,y,305,bottom);
+ switch(kind){
+ case 'wood':return plate(block(true)+guide('M74 81H41M74 166H41')+dim(49,81,49,166),'A wooden block. The arrow runs from its flat top to its bottom.');
+ case 'box':return plate(block()+path('M161 81L209 45M161 81V112','none','#6489a6',1.4)+width(),'The arrow spans the full width of the box from its left side to its right side.');
+ case 'metal':return plate(block()+circle(161,123,23,'#fff')+width(),'The arrow spans the two outer edges of a metal plate with a hole.');
+ case 'hole':return plate(path('M55 33H305V183H55Z',face)+circle(180,108,53,'white')+dim(127,108,233,108),'The arrow goes across the center of the round opening in a plate.');
+ case 'pipe':return plate(ring(86,60),'End view of a pipe. The arrow spans the opening through its center and stops at the inside walls.');
+ case 'washer':return plate(ring(83,33),'A flat washer. The arrow spans only the hole at its center.');
+ case 'rod':return plate(circle(180,95,74,face)+guide('M106 99V198M254 99V198')+dim(106,190,254,190),'End view of a solid round rod. The arrow spans its full diameter.');
+ case 'slot':return plate(path('M37 41H323V175H37Z',face)+path('M97 76H263A32 32 0 0 1 263 140H97A32 32 0 0 1 97 76Z','#fff')+dim(180,76,180,140),'Top view of a slot. The short arrow runs from one straight inner wall to the other.');
+ case 'well':case 'pocket':case 'cup':{
+   const cup=kind==='cup', wide=kind==='pocket';
+   const l=cup?99:wide?88:125, r=cup?243:wide?254:217, y=cup?23:48, bottom=cup?169:wide?115:148;
+   const outer=cup?84:49, right=342-outer;
+   const shape=section(`M${outer} ${y}H${l}V${bottom}H${r}V${y}H${right}V187H${outer}Z`);
+   return plate(shape+depth(right,r,y,bottom),
+     'Cutaway view of a '+(cup?'cup':wide?'wide pocket':'hole')+'. The arrow starts level with the rim and ends at the inside floor.');
+ }
+ case 'step':case 'lowStep':case 'tallStep':{
+   // The two witness lines start on the back edges of the two horizontal ledges.
+   const y=kind==='tallStep'?25:kind==='lowStep'?69:36, mid=kind==='lowStep'?170:135;
+   const body=path(`M43 ${y+32}H${mid}V149H244V189H43Z`,face)
+    +path(`M43 ${y+32}L87 ${y}H${mid+44}L${mid} ${y+32}Z`,top)
+    +path(`M${mid} ${y+32}L${mid+44} ${y}V117L${mid} 149Z`,side)
+    +path(`M${mid} 149L${mid+44} 117H288L244 149Z`,top)
+    +path('M244 149L288 117V157L244 189Z',side);
+   return plate(body+depth(mid+44,288,y,117),'A block with a high flat ledge on the left and a low flat ledge on the right. The vertical arrow spans only the difference between their heights.');
+ }
+ case 'block':return plate(block()+width(),'The arrow runs between the two outside faces of a block.');
+ case 'gap':return plate(path('M40 27H320V100H303V55H67V100H40Z',face)
+   +path('M67 74L94 104V125H259V104L276 74V151H67Z','#e8b256')
+   +path('M57 151H296V183H57Z','#bccddd'),'Only the left measuring tip touches the wall. The right tip is still short of the other wall.');
+ case 'rock':return plate(section('M42 68H125V173H235V68H318V197H42Z')+
+   '<g transform="rotate(-9 79 68)">'+path('M79 50H274V68H79Z','#becddc')+path('M169 68H179V188.6H169Z','#ffb64a')+'</g>',
+   'The end of the bar is tilted on the rim. One corner rests on the left side and the right end is lifted.');
+ case 'same':return plate(path('M28 148H126V81H333V192H28Z',face)+path('M144 19H168V69H144ZM168 27H306V69H281V45H168Z','#becddc')+
+   path('M139 69H178V81H139ZM266 69H310V81H266Z','#ffb64a'),
+   'Both orange contact faces rest on the upper ledge. The lower ledge is empty.');
+ case 'tilt':{
+   const jaws=path('M38 21H322V52H38Z','#dbe3ec')+path('M48 21H83V193L48 152ZM277 21H312V152L277 193Z','#9baec0');
+   return plate(jaws+path('M83 99L260 65L277 154L100 188Z',face)+circle(83,99,4,'#ffba42')+circle(277,154,4,'#ffba42'),'A block sits at an angle between parallel jaws. Only opposite corners touch the jaws.');
+ }
+ case 'wall':{
+   const outside=q.inside+2*q.a, r=73*q.inside/outside;
+   return plate(circle(180,125,73,face)+circle(180,125,r,'white')+
+    guide('M107 119V27M253 119V27')+dim(107,34,253,34)+label(180,21,fmt(outside)+' in')+
+    dim(180-r,125,180+r,125)+label(180,113,fmt(q.inside)+' in'),
+    'Pipe viewed from the end. The longer dimension includes both walls. The shorter one spans only the opening.');
+ }
+ case 'peg':{
+   const r=51*q.hole/q.peg;
+   return plate(circle(88,95,51,side)+path('M194 29H342V161H194Z',face)+circle(268,95,r,'white')
+    +dim(37,95,139,95)+dim(268-r,95,268+r,95)+label(88,187,'Peg · '+fmt(q.peg)+' in')+label(268,187,'Hole · '+fmt(q.hole)+' in'),
+   'End views of the solid peg and the hole. The arrows show the two diameters given in the question.');
+ }
+ case 'fit':return plate(block()+width()+label(161,26,'Target  1.250 ± 0.005 in')+label(161,132,'Measured  '+fmt(q.v)+' in'),'A block with its target and measured widths shown in inches.');
+ }
+}
+
+// Match the object to the prompt, including retries and saved questions.
+function questionPicture(q){
+ const i=q.idx;
+ if(q.k==='surface')return workpiece(['wood','pipe','well','step','rod','slot','pocket','lowStep','box','washer','cup','tallStep'][i]);
+ if(q.k==='part'){
+   if(q.describe && i>=1 && i<=3)return workpiece(['','gap','rock','same'][i]);
+   return partPicture(i)
+ }
+ if(q.k==='fit')return workpiece(q.calc?'wall':q.peg?'peg':'fit',q);
+ if(q.k!=='use')return '';
+ const tool=(v,mode='zoom',offset=0)=>'<div class="plate part-view">'+instrument(v,mode,offset)+'</div>';
+ if(q.clip!=null){
+   if(i>=2&&i<=5)return workpiece(['metal',q.variant?'pipe':'hole','well','step'][i-2]);
+   if(i===1)return tool(q.variant?1250:1650);
+   if(i===7)return tool(0,'zoom',q.variant?0:6);
+   if(i===8)return '<div class="plate part-view">'+instrument(1650,'full',0,'',false,[4,-8,690,396])+'</div>';
+   return ''
+ }
+ 
+ if(i===3&&q.variant)return workpiece('step');
+ if(i===4)return workpiece('block');
+ if(i===7)return '<div class="plate part-view">'+scaleDetail(1491)+'</div>';
+ if(i===8||(i===10&&!q.variant))return tool(0,'zoom',q.variant?0:6);
+ if(i===11)return workpiece('tilt');
+ if(i===12)return tool(q.variant?1000:999);
+ if(i===13)return tool(q.variant?700:1700);
+ if(i===14)return workpiece(q.variant?'rock':'well');
+ return ''
+}

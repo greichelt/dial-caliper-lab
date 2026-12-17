@@ -41,3 +41,6 @@
 .first-lesson h2{margin-bottom:8px}
 .first-lesson .movie{width:100%;max-height:none}
 .first-lesson .actions{justify-content:space-between;gap:14px}
+
+.workpiece svg{display:block;width:100%;max-width:480px;margin:auto;max-height:300px}
+@media(max-width:940px){.workpiece svg{max-height:235px}}

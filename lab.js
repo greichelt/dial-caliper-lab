@@ -142,7 +142,7 @@ function skillLesson(q){
 function renderQ(){
 let r=s.run,q=current(),inspect=q.t==='inspect',pickSurface=inspect&&stage===0,number=q.t==='number'||inspect&&stage===2, machine=number&&q.v!=null||q.t==='set'||q.t==='zero', options=pickSurface?surfaces:q.o;
 if(inspect&&!q.order){q.order=mix([0,1,2,3]);q.moves=mix([0,1,2,3]);}
-let visual=inspect&&stage<2?'<div class="plate">'+specimen(q.j,false)+'</div>':q.k==='part'?partPicture(q.idx):machine?'<div id="machine"></div>':'';
+let visual=inspect&&stage<2?'<div class="plate">'+specimen(q.j,false)+'</div>':machine?'<div id="machine"></div>':questionPicture(q);
 let guided=!r.exam&&r.tries>=3&&number&&['read','edge'].includes(q.k)&&!good;
 app.innerHTML=levelHeader(s.level,r.review?'Targeted practice':r.exam?'Exam':'Practice')+`
 <section class="panel quiz"><div class="endrow"><span class="tag red">${r.review?'Review':q.critical?'Required reading':r.exam?'Exam':q.k==='use'&&q.clip!=null?'Video check':skills[q.k]}</span><b>Question ${r.i+1} of ${r.list.length}</b></div>${bar((r.i+(good?1:0))/r.list.length*100)}
