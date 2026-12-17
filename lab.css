@@ -44,3 +44,25 @@
 
 .workpiece svg{display:block;width:100%;max-width:480px;margin:auto;max-height:300px}
 @media(max-width:940px){.workpiece svg{max-height:235px}}
+
+.step-contact{width:100%;display:block;margin:auto;max-height:300px}
+.jaw-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:center}
+.challenge h2 strong{color:var(--red);font-variant-numeric:tabular-nums}
+.challenge .actions{margin-top:12px;justify-content:flex-end}
+.challenge .actions button:disabled{opacity:.55}
+.challenge p{font-size:.95rem;margin:10px 0 0}
+.challenge .controls input{height:34px}
+#challengeFocus{display:grid;gap:9px;justify-items:center}
+#challengeFocus .dial{max-height:240px}
+#challengeFocus .scale-detail{max-height:108px}
+.challenge #drawing svg{height:clamp(174px,26vh,245px)}
+@media(max-width:760px){
+.jaw-grid{grid-template-columns:1fr;gap:10px}
+.challenge #drawing svg{height:132px}
+#challengeFocus{grid-template-columns:1fr 1.3fr;align-items:center;gap:4px}
+.challenge .actions button{width:100%}
+}
+@media(max-height:790px) and (min-width:761px){
+.challenge{padding:16px 25px}.challenge .track{margin-bottom:12px}.challenge h2{margin-bottom:10px}
+#challengeFocus .dial{max-height:205px}#challengeFocus .scale-detail{max-height:92px}
+}

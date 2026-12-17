@@ -1,22 +1,23 @@
 
 // Cross sections show the contact orientation separately from the scale view.
 function specimen(j,contact){
+if(j===3)return stepContact();
 const line=(x,y,a,b)=>`<path d="M${x} ${y}L${a} ${b}" marker-start="url(#tip)" marker-end="url(#tip)" stroke="#d92240" fill="none" stroke-width="2"/>`;
-let shape=['<circle cx="170" cy="108" r="73"/><circle cx="170" cy="108" r="46" fill="#f5f8fc"/>','<path d="M70 45H119V133H220V45H270V174H70Z"/>','<path d="M60 119H170V51H276V176H60Z"/>'][Math.max(0,j-1)];
+let shape=['<circle cx="170" cy="108" r="73"/><circle cx="170" cy="108" r="46" fill="#f5f8fc"/>','<path d="M70 38H150V148H190V38H270V179H70Z"/>','<path d="M60 119H170V51H276V176H60Z"/>'][Math.max(0,j-1)];
 const extensions=(d)=>`<path d="${d}" stroke="#a13549" stroke-width="1.3" stroke-dasharray="4 2" fill="none"/>`;
 let svg=[
   extensions('M97 111V196M243 111V196')+line(97,192,243,192),
   contact?extensions('M124 112V196M216 112V196')+line(124,192,216,192):line(124,108,216,108),
-  extensions('M225 45H305M220 133H305')+line(300,45,300,133),
+  extensions('M272 38H305M191 148H305')+line(300,38,300,148),
   extensions('M166 51H24M57 119H24')+line(29,51,29,119)
 ][j];
 let tools=[
   'M93 114V22H247V114',
   'M128 96V113M212 96V113',
-  'M94 41H246M170 41V133',
+  'M105 34H235M170 34V148',
   'M75 115H139V24M203 47H258M203 47V24'
 ][j];
-if(contact&&j===3)svg+='<path d="M139 24H203" stroke="#14765f" fill="none" stroke-width="7"/>';
+
 return `<svg viewBox="0 0 340 201" width="340" style="max-width:100%;display:block;margin:auto" role="img" aria-label="${['Outside diameter','Inside diameter','Pocket depth','Height difference between two ledges'][j]}">
 <defs><marker id="tip" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto-start-reverse"><path d="M0 0L6 3L0 6Z" fill="#d92240"/></marker><pattern id="cut" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#bfd3e6"/><path d="M0 9L9 0" stroke="#98b2ca"/></pattern></defs>
 <g fill="url(#cut)" stroke="#395675" stroke-width="2">${shape}</g>${contact?`<path d="${tools}" stroke="#14765f" stroke-width="7" fill="none"/>`:''}${svg}</svg>`
@@ -105,14 +106,8 @@ function partPicture(i){
   const v=1650,x=116+v*.156;
   const blue='fill="#c3dbef" stroke="#406180" stroke-width="2"';
   let drawing;
-  if(i===3){
-    // A side view separates the back contacts from the front reading edge.
-    drawing=specimen(3,false).replace('</svg>',`
-      <path d="M97 4H124V105H97ZM124 12H238V38H124Z" fill="#cad2db" stroke="#506076" stroke-width="1.6"/>
-      <path d="M79 105H124V118H79ZM185 38H238V50H185Z" fill="#ffba42" stroke="#8b4100" stroke-width="1.5"/>
-      <g fill="#142f4a" font-size="12" font-weight="600"><text x="80" y="141">Low ledge</text><text x="190" y="74">High ledge</text></g>
-      </svg>`);
-  }else if(i===4) drawing=scaleDetail(v);
+  if(i===3) drawing=stepContact();
+  else if(i===4) drawing=scaleDetail(v);
   else if(i===5) drawing=instrument(v,'dial');
   else{
     const bounds=[[8,164,476,229],[0,-45,464,202],[984,42,502,270]][i]||[x-84,-32,461,359];
@@ -154,7 +149,11 @@ function workpiece(kind,q={}){
  const ring=(r,h)=>circle(180,108,r,face)+circle(180,108,h,'#fff')+dim(180-h,108,180+h,108);
  const depth=(left,right,y,bottom)=>guide(`M${left+3} ${y}H313M${right+3} ${bottom}H313`)+dim(305,y,305,bottom);
  switch(kind){
- case 'wood':return plate(block(true)+guide('M74 81H41M74 166H41')+dim(49,81,49,166),'A wooden block. The arrow runs from its flat top to its bottom.');
+ case 'wood':{
+   const rings=[20,35,51].map(r=>`<ellipse cx="180" cy="93" rx="${r}" ry="${r*.93}" fill="none" stroke="#bc8950" stroke-width="1.3"/>`).join('');
+   return plate(circle(180,93,71,'#edc38a')+rings+guide('M109 97V200M251 97V200')+dim(109,190,251,190),
+     'End view of a solid wooden dowel. The red arrow spans the full circle from one side to the other.');
+ }
  case 'box':return plate(block()+path('M161 81L209 45M161 81V112','none','#6489a6',1.4)+width(),'The arrow spans the full width of the box from its left side to its right side.');
  case 'metal':return plate(block()+circle(161,123,23,'#fff')+width(),'The arrow spans the two outer edges of a metal plate with a hole.');
  case 'hole':return plate(path('M55 33H305V183H55Z',face)+circle(180,108,53,'white')+dim(127,108,233,108),'The arrow goes across the center of the round opening in a plate.');
@@ -164,11 +163,11 @@ function workpiece(kind,q={}){
  case 'slot':return plate(path('M37 41H323V175H37Z',face)+path('M97 76H263A32 32 0 0 1 263 140H97A32 32 0 0 1 97 76Z','#fff')+dim(180,76,180,140),'Top view of a slot. The short arrow runs from one straight inner wall to the other.');
  case 'well':case 'pocket':case 'cup':{
    const cup=kind==='cup', wide=kind==='pocket';
-   const l=cup?99:wide?88:125, r=cup?243:wide?254:217, y=cup?23:48, bottom=cup?169:wide?115:148;
+   const l=cup?99:wide?149:151, r=342-l, y=cup?23:36, bottom=cup?169:wide?156:148;
    const outer=cup?84:49, right=342-outer;
    const shape=section(`M${outer} ${y}H${l}V${bottom}H${r}V${y}H${right}V187H${outer}Z`);
    return plate(shape+depth(right,r,y,bottom),
-     'Cutaway view of a '+(cup?'cup':wide?'wide pocket':'hole')+'. The arrow starts level with the rim and ends at the inside floor.');
+     'Cutaway view of a '+(cup?'cup':wide?'narrow pocket':'hole')+'. The arrow starts level with the rim and ends at the inside floor.');
  }
  case 'step':case 'lowStep':case 'tallStep':{
    // The two witness lines start on the back edges of the two horizontal ledges.
@@ -214,7 +213,10 @@ function workpiece(kind,q={}){
 // Match the object to the prompt, including retries and saved questions.
 function questionPicture(q){
  const i=q.idx;
- if(q.k==='surface')return workpiece(['wood','pipe','well','step','rod','slot','pocket','lowStep','box','washer','cup','tallStep'][i]);
+ if(q.k==='surface'){
+   if(i%4===3)return '<div class="plate workpiece">'+stepContact([98,118,83][Math.floor(i/4)])+'</div>';
+   return workpiece(['wood','pipe','well',null,'rod','slot','pocket',null,'box','washer','cup'][i]);
+ }
  if(q.k==='part'){
    if(q.describe && i>=1 && i<=3)return workpiece(['','gap','rock','same'][i]);
    return partPicture(i)
@@ -239,4 +241,35 @@ function questionPicture(q){
  if(i===13)return tool(q.variant?700:1700);
  if(i===14)return workpiece(q.variant?'rock':'well');
  return ''
+}
+
+// Back of the caliper, viewed from the side. Both contact edges sit on the workpiece.
+function stepContact(high=98){
+ const low=161;
+ return `<svg class="step-contact" viewBox="0 0 360 218" role="img" aria-label="Back of the caliper. Two short orange edges touch different ledges. The red arrow runs from the low ledge to the high ledge." xmlns="http://www.w3.org/2000/svg">
+ <defs>
+ <linearGradient id="barMetal"><stop stop-color="#93a5b6"/><stop offset=".45" stop-color="#f9fbfc"/><stop offset="1" stop-color="#abbaca"/></linearGradient>
+ <linearGradient id="carriage" x2="0" y2="1"><stop stop-color="#e9eef3"/><stop offset=".55" stop-color="#acbdcc"/><stop offset="1" stop-color="#f1f4f7"/></linearGradient>
+ </defs>
+ <path d="M65 ${low}H176V${high}H319V202H65Z" fill="#bbd7ee" stroke="#294b68" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M36 ${high}H174M36 ${low}H64" stroke="#963852" stroke-width="1.4" stroke-dasharray="4 3"/>
+ <g fill="url(#barMetal)" stroke="#42586c" stroke-width="1.7" stroke-linejoin="round">
+ <path d="M129 0V${low-5}H170V0"/>
+ <path d="M138 0V${low-7}M161 0V${low-7}" stroke-width="1" stroke="#849bad" fill="none"/>
+ <path d="M129 130H82L47 138L91 155H129Z" fill="url(#carriage)"/>
+ <path d="M129 130H52V137H129Z" fill="#eaf1f6"/>
+ <g transform="translate(0 ${high})">
+ <path d="M127 -36H89L50 -4H127Z" fill="url(#carriage)"/>
+ <path d="M50 -11H124V-4H50Z" fill="#f2f7fb"/>
+ <path d="M119 -68H208V-5H119Z" fill="url(#carriage)"/>
+ <rect x="127" y="-60" width="69" height="44" rx="2" fill="#d1dce5"/>
+ <path d="M136 -60V-16M157 -60V-16M176 -60V-16M127 -50H196M127 -41H196M127 -32H196M127 -23H196" fill="none" stroke-width=".8" stroke="#8194a9"/>
+ <path d="M208 -49H218V-38H208Z"/><rect x="218" y="-56" width="12" height="25" rx="2"/>
+ <path d="M220 -51H229M220 -47H229M220 -43H229M220 -39H229M220 -35H229" stroke-width="1"/>
+ <path d="M208 -29L242 -18L254 -5H208Z"/>
+ </g></g>
+ <g fill="#ffb448" stroke="#954708" stroke-width="1.4"><path d="M125 ${low-6}H170V${low}H125Z"/><path d="M178 ${high-6}H254V${high}H178Z"/></g>
+ <path d="M38 ${high+4}V${low-4}" stroke="#bf1938" stroke-width="2.5"/>
+ <path d="M38 ${high}l-5 11h10ZM38 ${low}l-5 -11h10Z" fill="#bf1938"/>
+ </svg>`
 }

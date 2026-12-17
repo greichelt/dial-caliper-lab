@@ -17,7 +17,7 @@ const btn=(label,fn,c='primary')=>`<button type="button" class="${c}" onclick="$
 const bar=p=>`<div class="track"><div style="width:${p}%"></div></div>`;
 const KEY='ied-caliper-v1';let s={level:0},mode='home',view=0,unit=0,zoom=true,pos=0,sel='',tip='',good=false,drag=false,stage=0,feedback='',scratch=0;
 try{s=JSON.parse(localStorage.getItem(KEY))||s}catch{}
-if(![5,6].includes(s.lessonVersion)){
+if(![5,6,9].includes(s.lessonVersion)){
   if(s.run){
     s.run.list=s.run.list.map(updateQuestion);
     s.run.miss=s.run.miss?.map(updateQuestion);
@@ -25,7 +25,7 @@ if(![5,6].includes(s.lessonVersion)){
   if(s.failed)s.failed=s.failed.map(updateQuestion)
 }
 // Keep finished levels, answer history, exam scores and the current question number.
-if(s.lessonVersion!==6 && s.run){
+if(![6,9].includes(s.lessonVersion) && s.run){
   const r=s.run;
   r.list=r.list.map(q=>{
     if(q.k==='part')return {...q,...part(q.idx,!!(q.describe||q.follow))};
@@ -44,7 +44,27 @@ if(s.lessonVersion!==6 && s.run){
   }
   if(s.level===1&&!r.list.some(q=>q.k==='part'&&q.idx===8))r.list.push(part(8));
 }
-function save(){s.lessonVersion=6;try{localStorage.setItem(KEY,JSON.stringify(s))}catch{$('storage').textContent='Storage unavailable. Keep this page open.'}}
+// Keep old certificates on their original scale. Extend only unfinished exams.
+if(s.lessonVersion!==9){
+ const refresh=q=>{
+   if(q.k==='surface')return {...q,...surface(q.idx)};
+   if(q.t==='inspect')return {...q,...inspect(q.j,q.v)};
+   if(q.t==='choice'&&q.k==='use'){
+     return {...q,...(q.clip!=null?demoQuestion(q.idx,q.variant):mc(q.idx,q.variant))};
+   }
+   return q
+ };
+ if(s.level===8)s.examTotal=15;
+ if(s.failed){s.failed=s.failed.map(refresh);s.failedTotal=15}
+ if(s.run){
+   const r=s.run;
+   r.list=r.list.map(refresh);
+   if(r.miss)r.miss=r.miss.map(refresh);
+   if(r.exam&&r.list.length===EXAM.mixed)r.list=withChallenges(r.list);
+   save()
+ }
+}
+function save(){s.lessonVersion=9;try{localStorage.setItem(KEY,JSON.stringify(s))}catch{$('storage').textContent='Storage unavailable. Keep this page open.'}}
 function nav(m){mode=m;$('overview').className=m==='free'?'':'active';$('sandbox').className=m==='free'?'active':'';$('help').innerHTML=icon('book')+'<span>Reference</span>';$('help').hidden=!!(s.run?.exam);$('sandbox').disabled=!!s.run?.exam;scrollTo(0,0)}
 function modal(html){pop.innerHTML='<div class="right">'+btn('Close','pop.close()','plain')+'</div>'+html;pop.showModal()}
 function guide(){if(!s.run?.exam)modal(`<h2>Quick reference</h2><div class="plate">${instrument(1437,'zoom')}</div><h3>1.400 + 0.037 = 1.437 in</h3><p><b>1. Main scale.</b> Find the last big number reached by the red edge. Add 0.100 for each small mark after it.</p><p><b>2. Dial.</b> Count clockwise to the red tip. Each tick adds 0.001 inch.</p><p><b>3. Add.</b> Here the scale reads 1.400. The dial adds 37 ticks, or 0.037. Type 1.437 for the total. Type only the part asked for.</p>${surfaces.map((a,i)=>'<p><b>'+a+'</b> · '+notes[i]+'</p>').join('')}<p>Clean the jaws, close them gently and check zero. Keep the tool straight. Use light pressure.</p><p><b>Two locks.</b> The lower screw holds the numbered ring in place. The upper screw holds the slide in place. Roll the large thumb wheel to move the unlocked slide.</p><p><b>Size limits.</b> The sign ± means to subtract and add the amount. A part can be at either limit.</p>`)}
@@ -85,7 +105,7 @@ ${i===1?`<div class="part-menu">${['Measure','Read','Adjust'].map((name,g)=>'<di
 ${i===7?'<p>After you pass, type your name to make your PDF. Turn it in on Google Classroom.</p>':''}
 </div>
 <div>${video?`${player}<p class="small">If the video will not play, use the steps in this lesson. ${videoLink}</p><div class="plate">${scaleDetail(1437)}</div><p class="small">The big 1 and four small marks give 1.400 inches. Stop at 4 because the edge is short of 5.</p>`:
-i===1?`<div id="explore" aria-live="polite"></div>`:i===6?`<div class="plate">${specimen(2,true)}</div><p>The green bar rests flat on the rim. The rod reaches the bottom. The red arrow shows the depth.</p>`:i===7?`<div class="movie">${icon('award',65)}<h3>14 / 15 to pass</h3>Get all 8 required readings right.</div>`:`<div id="machine"></div><div id="answer"></div>`}</div></div>
+i===1?`<div id="explore" aria-live="polite"></div>`:i===6?`<div class="plate">${specimen(2,true)}</div><p>The green bar rests flat on the rim. The rod reaches the bottom. The red arrow shows the depth.</p>`:i===7?`<div class="movie">${icon('award',65)}<h3>28 / 30 to pass</h3>Get all 8 required readings right.</div>`:`<div id="machine"></div><div id="answer"></div>`}</div></div>
 <div class="actions">${nextAction}</div></section>`;
 if(i===1)explore(0);if([2,4,5].includes(i))live()
 }
@@ -103,7 +123,7 @@ function challenge(){scratch=val();change(0)}
 function controls(lo,hi,stepLabel){
 return `<div class="controls">${btn('−1','change(pos-1)','secondary')}<input type="range" aria-label="${stepLabel}" min="${lo}" max="${hi}" step="1" value="${pos}" oninput="change(+this.value)" id="slider">${btn('+1','change(pos+1)','secondary')}</div><div class="small center">${stepLabel} · Move one tick at a time</div>`}
 function breakdown(v){return `<div class="sum">${fmt(Math.floor(v/1000)*1000)} + ${fmt(Math.floor(v%1000/100)*100)} + ${fmt(v%100)} = <b>${fmt(v)} in</b></div>`}
-function change(n){let el=$('slider');if(!el)return;el.value=n;pos=+el.value;draw()}
+function change(n){let el=$('slider');if(!el)return;el.value=n;pos=+el.value;draw();if(mode==='quiz'&&current().challenge){current().jawPosition=pos}}
 function draw(){
 const q=mode==='quiz'?current():null, dial=q?q.m==='dial':mode==='intro'&&view===2, z=q?.t==='zero',fixed=q&&!['zero','set'].includes(q.t);
 let v=z?0:fixed?q.v:pos, beam=q?.m==='beam';
@@ -113,40 +133,58 @@ if(zoom==='detail'&&!dial){
 }else{
   $('drawing').innerHTML=instrument(v,m,z?pos:0,tip?'edge':'');
 }
+if(q?.challenge){
+  $('challengeFocus').innerHTML=instrument(v,'dial').replaceAll('id="','id="detail-').replaceAll('url(#','url(#detail-')+scaleDetail(v);
+  $('submitJaw').disabled=pos===0;
+}
 if(!q)$('answer').innerHTML=scratch?`<div class="sum">Set the jaws to ${fmt(scratch)} in. ${scratch===pos?'✓ Correct!':''}</div>`:dial?`<div class="sum">${v} ticks = ${fmt(v)} in</div>`:breakdown(v)
 }
 function live(){let q=mode==='quiz'?current():null,z=q?.t==='zero',dial=q?q.m==='dial':mode==='intro'&&view===2,can=!q||['set','zero'].includes(q.t);
 const beam=q?.m==='beam';
-const modes=beam?[[true,'Tool view'],['detail','Enlarge scale']]:[[false,'Full tool'],[true,'Close-up'],['detail',z?'Enlarge dial':'Magnify']];
+const modes=q?.challenge?[[false,'Full tool'],[true,'Close-up']]:beam?[[true,'Tool view'],['detail','Enlarge scale']]:[[false,'Full tool'],[true,'Close-up'],['detail',z?'Enlarge dial':'Magnify']];
 const views=dial?'':`<div class="view-choices" role="group" aria-label="Caliper view">${modes.map(([v,name])=>`<button type="button" aria-pressed="${v===zoom}" onclick="zoom=${v==='detail'?"'detail'":v};live()">${name}</button>`).join('')}</div>`;
 $('machine').innerHTML=`<div class="plate">${views}<div id="drawing" class="${can?'grab':''} ${zoom==='detail'?'details':''}"></div></div>${can?controls(z?-25:0,z?25:dial?99:6000,z?'Turn the ring':dial?'Move the pointer':'Move the jaws'):''}`;
 draw();if(!can)return;
+if(q?.challenge)$('slider').onchange=()=>save();
 let el=$('drawing'),x0,p0,ratio;
 el.onpointerdown=e=>{if(e.button!==0)return;el.setPointerCapture(e.pointerId);x0=e.clientX;p0=pos;let svg=el.querySelector('.scale-detail')||el.querySelector('svg');ratio=svg.viewBox.baseVal.width/svg.getBoundingClientRect().width/.156;drag=true;if(dial)el.onpointermove(e)};
 el.onpointermove=e=>{if(!drag||!el.hasPointerCapture(e.pointerId))return;if(dial){let b=el.getBoundingClientRect();change((100+Math.round(Math.atan2(e.clientX-b.left-b.width/2,b.top+b.height/2-e.clientY)*50/Math.PI))%100)}else change(p0+Math.round((e.clientX-x0)*(z?.22:ratio)))};
 el.onlostpointercapture=()=>drag=false
 }
-function start(l){if(s.run)return resume();s.run={list:build(l),i:0,miss:[],exam:l===7};delete s.failed;save();resume()}
+function start(l){if(s.run)return resume();s.run={list:build(l),i:0,miss:[],exam:l===7};delete s.failed;delete s.failedTotal;save();resume()}
 function current(){return s.run.list[s.run.i]}
 function resume(){
-nav('quiz');let r=s.run,q=current();sel='';tip='';good=false;stage=r.stage||0;feedback='';zoom=q.m==='beam'||q.t==='zero'?'detail':true;pos=q.start??(q.a===0?7:0);r.tries=r.tries||0;
+nav('quiz');let r=s.run,q=current();sel='';tip='';good=false;stage=r.stage||0;feedback='';zoom=q.challenge?false:q.m==='beam'||q.t==='zero'?'detail':true;pos=q.jawPosition??q.start??(q.a===0?7:0);r.tries=r.tries||0;
 if(r.tries&&!r.exam)tip=hint(q,null,r.tries);
 renderQ()
 }
-const positions=['Close the jaws around the outside.','Open the jaws against the inside walls.','Rest the beam on the rim and lower the rod.','Put one flat back face on each ledge.'];
+const positions=['Close the large jaws around the outside.','Open the small jaws against the inside walls.','Rest the end of the bar flat on the rim and lower the rod.','Rest one flat back surface on each ledge.'];
 function skillLesson(q){
  if(q.t==='zero'||q.k==='use'&&q.clip!=null)return 0;
  if(q.k==='use')return [10,11,12,13].includes(q.idx)?5:q.idx===14?1:[5,6,7,9].includes(q.idx)?3:0;
  return {surface:1,part:1,dial:2,beam:3,read:4,set:4,edge:5,fit:6,inspect:6}[q.k]
 }
+function renderChallenge(q,r){
+ app.innerHTML=levelHeader(s.level,'Exam · Part 2 of 2')+`
+ <section class="panel quiz challenge">
+ <div class="endrow"><span class="tag red">Jaw challenge ${q.challenge} of ${EXAM.challenges}</span><b>Question ${r.i+1} of ${r.list.length}</b></div>
+ ${bar(r.i/r.list.length*100)}
+ <h2>Set the jaws to <strong>${fmt(q.a)} in</strong></h2>
+ <div class="jaw-grid"><div><div id="machine"></div>
+ <p>Drag the slider or the caliper. Use +1 or −1 to move 0.001 inch. Check both scales before you submit.</p></div>
+ <div class="plate" id="challengeFocus" aria-label="Enlarged dial and inch scale"></div></div>
+ <div class="actions"><button class="primary" id="submitJaw" disabled onclick="submitQ()">${q.challenge===EXAM.challenges?'Submit final setting':'Submit setting'}</button></div></section>`;
+ live()
+}
 function renderQ(){
 let r=s.run,q=current(),inspect=q.t==='inspect',pickSurface=inspect&&stage===0,number=q.t==='number'||inspect&&stage===2, machine=number&&q.v!=null||q.t==='set'||q.t==='zero', options=pickSurface?surfaces:q.o;
+if(q.challenge&&r.exam)return renderChallenge(q,r);
 if(inspect&&!q.order){q.order=mix([0,1,2,3]);q.moves=mix([0,1,2,3]);}
-let visual=inspect&&stage<2?'<div class="plate">'+specimen(q.j,false)+'</div>':machine?'<div id="machine"></div>':questionPicture(q);
+let visual=inspect&&stage<2?'<div class="plate workpiece">'+specimen(q.j,false)+'</div>':machine?'<div id="machine"></div>':questionPicture(q);
 let guided=!r.exam&&r.tries>=3&&number&&['read','edge'].includes(q.k)&&!good;
-app.innerHTML=levelHeader(s.level,r.review?'Targeted practice':r.exam?'Exam':'Practice')+`
-<section class="panel quiz"><div class="endrow"><span class="tag red">${r.review?'Review':q.critical?'Required reading':r.exam?'Exam':q.k==='use'&&q.clip!=null?'Video check':skills[q.k]}</span><b>Question ${r.i+1} of ${r.list.length}</b></div>${bar((r.i+(good?1:0))/r.list.length*100)}
-<h2>${q.p}</h2>${q.k==='part'&&q.idx===3?'<p>Side view of the back of the caliper</p>':''}${inspect?'<p>'+'<b>Step '+(stage+1)+' of 3</b> · '+['Which part of the caliper measures the distance shown in red?','How should you place the tool to measure that distance?','Read both scales. Enter the total in inches.'][stage]+'</p>':''}
+app.innerHTML=levelHeader(s.level,r.review?'Targeted practice':r.exam?'Exam · Part 1 of 2':'Practice')+`
+<section class="panel quiz"><div class="endrow"><span class="tag red">${r.review?'Review':q.critical?'Required reading':r.exam?'Exam':q.k==='use'&&q.clip!=null?'Tool basics':skills[q.k]}</span><b>Question ${r.i+1} of ${r.list.length}</b></div>${bar((r.i+(good?1:0))/r.list.length*100)}
+<h2>${q.p}</h2>${q.k==='part'&&q.idx===3?'<p>Side view of the back of the caliper</p>':''}${inspect?'<p>'+'<b>Step '+(stage+1)+' of 3</b> · '+inspectionPrompt(q.j,stage)+'</p>':''}
 <div class="${visual?'split visual':''}"><div>${visual}</div>
 <form id="response" autocomplete="off"><fieldset ${good?'disabled':''}>
 ${options?`<div class="choices">${(pickSurface?q.order:options.map((_,i)=>i)).map(i=>`<label><input type="radio" name="option" value="${i}" ${sel===options[i]?'checked':''} required><span>${options[i]}</span></label>`).join('')}</div>`:''}
@@ -219,6 +257,7 @@ function explain(q){
 function problem(txt){$('msg').innerHTML='<div class="hint">'+txt+'</div>'}
 function submitQ(){
 if(good)return advance();
+if(current().challenge&&pos===0)return;
 let r=s.run,q=current(),n,ok;
 if(q.t==='inspect'&&stage<2){
 let i=+$('response').querySelector('input:checked').value;
@@ -259,13 +298,19 @@ function advance(){
 let r=s.run;r.i++;r.added=false;r.coached=false;r.tries=0;r.stage=0;
 if(r.i<r.list.length){save();return resume()}
 delete s.run;
-if(r.exam){let score=15-r.miss.length;if(score<14||r.miss.some(q=>q.critical)){s.failed=r.miss;save();return results()}
+if(r.exam){
+ const score=r.list.length-r.miss.length;
+ if(score<EXAM.pass||r.miss.some(q=>q.critical)){
+   s.failed=r.miss;s.failedTotal=r.list.length;save();return results()
+ }
+ s.examTotal=r.list.length;s.jawScore=EXAM.challenges-r.miss.filter(q=>q.challenge).length;
 s.level=8;s.score=score;s.date=new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});save();return certificate()}
 if(!r.review)s.level++;save();nav('complete');
 app.innerHTML=`<section class="panel finish">${icon('check',48)}<h2>${r.review?'Review complete':'Level '+s.level+' complete'}</h2><p>Up next · ${levels[s.level][0]}</p>${btn(r.review?'Take a new exam':'Continue','openLevel('+s.level+')')} ${btn('Training path','home()','secondary')}</section>`
 }
 function reviewItems(){let a=[];for(let q of s.failed){let k=q.k;if(!a.some(x=>x.k===k&&(k!=='inspect'&&k!=='surface'||x.j===q.j&&x.idx===q.idx)))a.push(q)}return a}
 function results(){
-nav('review');app.innerHTML=`<section class="panel finish"><div class="tag">Certification exam</div><h2>${15-s.failed.length} / 15 correct</h2><p>${8-s.failed.filter(q=>q.critical).length} of 8 required readings correct. You need all 8 and at least 14 right in total.</p><h3>Practice before your next attempt</h3>${reviewItems().map(q=>'<p>'+skills[q.k]+(q.k==='surface'?' · '+q.a:q.k==='inspect'?' · '+surfaces[q.j]:'')+' · 3 questions</p>').join('')}${btn('Start targeted review','review()')}</section>`}
-function review(){s.run={review:true,i:0,list:reviewItems().flatMap(q=>Array.from({length:3},(_,i)=>extra(q.k,q,i)))};delete s.failed;save();resume()}
+const total=s.failedTotal||totalQuestions,legacy=total===15,missedJaws=s.failed.filter(q=>q.challenge).length;
+nav('review');app.innerHTML=`<section class="panel finish"><div class="tag">Certification exam</div><h2>${total-s.failed.length} / ${total} correct</h2><p>${8-s.failed.filter(q=>q.critical).length} of 8 required readings correct. </p>${legacy?'<p>Your next exam has 30 questions.</p>':'<p>Mixed questions · '+(EXAM.mixed-s.failed.length+missedJaws)+' / '+EXAM.mixed+' &nbsp; · &nbsp; Jaw challenges · '+(EXAM.challenges-missedJaws)+' / '+EXAM.challenges+'</p>'}<p>To pass, get all 8 required readings and at least 28 of 30 questions right.</p><h3>Practice before your next attempt</h3>${reviewItems().map(q=>'<p>'+skills[q.k]+(q.k==='surface'?' · '+q.a:q.k==='inspect'?' · '+surfaces[q.j]:'')+' · 3 questions</p>').join('')}${btn('Start targeted review','review()')}</section>`}
+function review(){s.run={review:true,i:0,list:reviewItems().flatMap(q=>Array.from({length:3},(_,i)=>extra(q.k,q,i)))};delete s.failed;delete s.failedTotal;save();resume()}
 home()
