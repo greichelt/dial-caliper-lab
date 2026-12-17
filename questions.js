@@ -1,6 +1,6 @@
 const levels=[
 ['Meet the caliper','Learn what it measures and how to check zero.',9,'video'],
-['Choose the right surfaces','Find the parts and learn four ways to measure.',6,'tool'],
+['Use the parts of the caliper','Try four measurements and compare the two locks.',6,'tool'],
 ['Read the dial','Count the small marks and move the pointer.',6,'dial'],
 ['Read the main scale','Find whole inches and tenths of an inch.',8,'scale'],
 ['Put it all together','Read both scales and set the jaws to a size.',9,'move'],
@@ -11,17 +11,18 @@ const levels=[
 const videos={0:['yy0dRXkUF94','Dial Caliper 101','AJAC · Advanced Manufacturing Apprenticeships'],3:['7TV90CDS3f0','How Do You Read Measurements Taken With Dial Calipers?','Travers Tool Co.']};
 // Each lesson teaches the words and steps that its questions use.
 const lessons=[
-['What is a dial caliper?',
-'A caliper measures small distances more precisely than a ruler. Our tool measures in inches (in). Its round dial shows tiny changes in size.',
-'Watch the video. Look for the <b>jaws</b>, the two tips that touch the part. One jaw stays still. The other moves with the <b>slide</b> along a bar called the <b>beam</b>.',
-'The large jaws measure the outside. The small jaws measure the inside. A rod measures depth. Two flat faces measure a step in height.',
-'Wipe the jaws clean. Close them gently. The long pointer should line up with 0. If it misses, clean and try again.',
-'Still off? Keep the jaws closed. Loosen the small lower screw. Turn the ring around the dial (the <b>bezel</b>) to line up 0 with the pointer. Lock the ring and check again.',
-'Hold the jaws straight against the part. Touch it lightly. The top screw (the <b>slide lock</b>) holds the jaws still while you read. Loosen it to move the jaws again.'],
-['Which parts touch the object?',
-'Try each of the four buttons. Orange marks the jaws, rod or faces to use. Green shows the same contact in a side or end view. The red arrow shows the distance to measure.',
-'For a round part, the <b>diameter</b> is the distance straight across its center. The outside diameter includes both walls. The inside diameter measures just the opening.',
-'Keep the tool straight. For a round opening, measure through the center. If you tilt the tool or squeeze the part, try again. Then use the parts tour below to find all eight parts.'],
+['How does a dial caliper work?',
+'A dial caliper measures small distances more precisely than a ruler. Watch how the instructor measures one metal part four ways. Then look for two screws that do different jobs.',
+'<b>Read in two steps.</b> The beam is the long bar with a scale. The edge of the moving slide shows 1.600 inches in the video. The dial points to 50. That adds 50 thousandths (0.050 inch). Together they make <b>1.650 inches</b>.',
+'<b>Measure across.</b> Close the large lower jaws around the part to measure its width. Spread the small upper jaws inside the hole to measure the opening.',
+'<b>Measure down.</b> The thin rod at the end reaches the bottom of a hole. For a step, the instructor turns the tool over. Two flat surfaces on the back touch two different levels.',
+'<b>Move the jaws.</b> Roll the thumb wheel to open or close the jaws slowly. Keep them straight and use a light touch.',
+'<b>Check zero.</b> Wipe the jaws and close them gently. If the pointer misses 0, clean and check again. If it still misses, loosen the lower screw (bezel nut). Turn the ring until 0 lines up with the pointer. Tighten the screw and recheck.',
+'<b>Hold a size.</b> The upper screw (lock nut) holds the slide still so the gap stays the same. Loosen it before moving the jaws.'],
+['What touches the part?',
+'Choose a name to see a close-up. Look for the highlighted surfaces or control. The blue shape is the part you are measuring.',
+'Keep the tool straight. A light touch is enough. For a round opening, measure through the center. That distance is the <b>inside diameter</b>.',
+'Compare the two small screws with the round thumb wheel. Our screws sit in slightly different spots than the ones in the video.'],
 ['How much does the dial add?',
 'Read the long end of the pointer. Its tip is red in this lab. Start at 0 and count clockwise, like the hands of a clock.',
 'Each small mark, or <b>tick</b>, adds 0.001 inch. That is one thousandth of an inch. Ten ticks add 0.010 inch. One full turn is 100 ticks, or 0.100 inch.',
@@ -57,27 +58,56 @@ const notes=[
 'Close the large bottom jaws around the part. Let both flat sides touch it lightly.',
 'Put the small top jaws in the opening. Spread them until they touch both inside walls.',
 'Rest the flat end of the beam on the rim. Slide the thin rod down to the bottom.',
-'Use both flat faces on the back. Rest the moving face on the higher ledge. Open the tool until the fixed face touches the lower ledge.'];
-const keys=['outside','inside','depth','step'];
+'The two flat surfaces on the back are called step faces. Together they form the step gauge. Rest the moving face on the higher ledge. Open the tool until the fixed face touches the lower ledge.'];
 const jobs=[
 ['Which part measures the thickness of a wood block?',0],
 ['Which part measures straight across the opening of a pipe?',1],
 ['Which part measures from the top of a hole down to its flat bottom?',2],
 ['A block has two flat ledges. Which pair on the back measures the change in height?',3],
-['Which part measures the outside width of a round bolt?',0],
+['Which part measures straight across the outside of a round metal rod?',0],
 ['Which part measures the gap between the side walls of a slot?',1],
 ['Which part reaches from the rim of a pocket down to its floor?',2],
-['A plate has a high ledge and a low ledge. Which two faces on the back touch them?',3],
-['Which part measures the full width of a brick from one outer side to the other?',0],
+['Which part of the caliper has two flat surfaces on the back, one for each ledge?',3],
+['Which part measures the width of a small box from one outer side to the other?',0],
 ['Which part measures the width of the hole in a washer?',1],
 ['Which part extends from the end of the beam to the bottom of a cup?',2],
 ['Which pair of flat faces can rest on two ledges to measure a change in height?',3]]
-const parts=[...surfaces,'Reference edge','Dial','Slide lock','Thumb wheel'];
+const parts=[...surfaces,'Reference edge','Dial','Slide lock','Thumb wheel','Bezel lock'];
 const purposes=[...notes,
-'This is the left edge of the slide. Read the last mark it has reached on the lower scale.',
-'This round face has a pointer. Its long end shows the extra thousandths of an inch.',
-'Tighten this top screw to hold the slide still. Loosen it before you move the jaws.',
-'Roll this round wheel below the beam with your thumb to move the slide.'];
+'Find the red line at the left edge of the slide. Read the last mark it has reached on the inch scale. Each small mark adds 0.100 inch. Here you see 1 inch and 6 more marks, or 1.600 inches.',
+'Read the long end of the pointer. Each tick adds 0.001 inch. Here the tip points to 50, so add 0.050 inch to the scale reading.',
+'The instructor calls this top screw the lock nut. Tighten it to hold the jaws at one size. Loosen it before moving the slide.',
+'Roll this large wheel with your thumb to move the jaws a little at a time. Stop when both jaws just touch.',
+'The instructor calls the small lower screw the bezel nut. It locks the numbered ring. Loosen it to set zero with clean, closed jaws. Tighten it again and recheck zero.'];
+// Each cue starts just before the relevant action in AJAC’s demonstration.
+const cues=[90,98,110,130,48,66,174,146,162];
+const demo=[
+[48,'The instructor reads the caliper in two steps. Where does he look first?','At the scale on the long bar','At the tip of the dial pointer','At the wheel under the bar',
+'You can see the pointer but your hand covers the scale. What part of the reading is missing?','The whole inches and tenths','The extra thousandths','The direction the pointer turns',
+'Start at the edge of the slide. The bar shows whole inches and tenths. The dial adds the smaller amount.'],
+[63,'In the video the scale reads 1.600 inches. The dial adds 0.050 inch. What is the total?','1.650 inches','1.605 inches','1.550 inches',
+'Now the scale reads 1.200 inches. The dial still adds 0.050 inch. What is the total?','1.250 inches','1.205 inches','1.150 inches',
+'Line up the decimal points and add. A dial reading of 50 means fifty thousandths, or 0.050 inch.'],
+[90,'How does the instructor measure the width of the metal part?','He closes the large jaws around it','He spreads the small jaws inside the hole','He lowers the rod into the hole',
+'Which two places should the large jaws touch to measure width?','The two opposite outside faces','Two points on the same face','The rim and the bottom of a hole',notes[0]],
+[98,'He switches to the small upper jaws to measure the round hole. What does he do next?','Opens the jaws against opposite inside walls','Closes the jaws around the whole part','Pushes the tips down to the bottom',
+'How do you measure straight across the center of a pipe opening?','Spread the small jaws inside the pipe','Close the large jaws around the pipe','Extend the rod along the pipe',notes[1]],
+[110,'He rests the end of the bar on the metal part. What reaches down to the bottom of the opening?','The depth rod','The lower jaws','The thumb wheel',
+'When you lower the rod, where should the end of the bar rest?','Flat on the rim','At the bottom of the hole','Above the rim with a gap',notes[2]],
+[130,'The instructor measures a step. What do the two flat surfaces on the back touch?','One touches the high ledge and one touches the low ledge','Both touch the high ledge','Both touch the low ledge',
+'What does the step gauge on the back measure?','The difference in height between two ledges','The width of the lower ledge','The length of the upper ledge',notes[3]],
+[146,'Why does he roll the thumb wheel as the jaws get close to the part?','To move the jaws a little at a time','To lock the jaws in place','To turn the numbers on the dial',
+'The jaws are almost touching the part. How can you close the last small gap gently?','Roll the thumb wheel slowly','Tighten the top screw','Turn the ring around the dial',purposes[7]],
+[162,'The clean jaws are closed, but the pointer misses zero. After loosening the bezel nut, what does he turn?','The ring around the dial','The thumb wheel','The screw above the slide',
+'The 0 on the ring now lines up with the pointer. What should you do next?','Lock the ring and check zero again','Leave the ring loose','Turn the ring one more tick',
+'The bezel is the ring with the numbers. Turn it to bring 0 to the pointer. Then secure the ring and check again.'],
+[174,'He wants to compare several parts using the same jaw opening. Which control holds that opening?','The lock nut on top','The bezel nut below the dial','The thumb wheel',
+'You tightened the top lock nut. What must you do before changing the jaw opening?','Loosen the top lock nut','Loosen the bezel nut','Turn the dial ring',purposes[6]]
+];
+function demoQuestion(idx,variant=false){
+ const row=demo[idx], [p,a,b,c]=row.slice(variant?5:1);
+ return {k:'use',t:'choice',idx,variant,clip:row[0],p,a,o:mix([a,b,c]),h:row[9]}
+}
 const bank=[
 ['Why use a dial caliper instead of a classroom ruler?', 'To see tiny changes in thickness','To measure a longer distance','To record the size on its own','One small dial mark shows a change of 0.001 inch.'],
 ['How do you check zero before you measure?', 'Clean the jaws, close them gently and look for 0','Open the jaws as far as they go','Lock the jaws open and look for 0','Dirt or a gap can keep the jaws from closing all the way.'],
@@ -138,16 +168,37 @@ function mc(i,variant=false){
  return {k:'use',t:'choice',p,a,o:mix([a,b,c]),h:variant?variantHints[i]:bank[i][4],idx:i,variant}
 }
 function surface(i){let [p,j]=jobs[i];return {k:'surface',t:'choice',p,a:surfaces[j],o:mix(surfaces),h:notes[j],idx:i}}
-function part(i,describe=false){
- const p=describe?'Which letter fits this clue? '+purposes[i]:i===3?'Which letter marks both step faces?':'Which letter marks the '+parts[i].toLowerCase()+'?';
- return {k:'part',t:'part',p,a:parts[i],h:purposes[i],idx:i,v:1420,describe}
+// One highlighted tool feature per illustration. The second prompt practices the same skill.
+const closeUps=[
+['The large jaws touch a block as shown. Which size are you measuring?','The width of the block','The depth of a hole','The height of a step',
+'The block is soft plastic. When should you stop closing the jaws?','When both jaws just touch the sides','When the jaws leave a dent','When one side still has a gap'],
+['The small jaws are inside a slot. What distance do they measure?','The gap between the walls','The depth of the slot','The thickness of one wall',
+'Only one tip touches the inside of the slot. What should you do?','Open the jaws until both tips touch','Close the jaws together','Tighten the top screw now'],
+['The rod touches the bottom of a hole. What are you measuring?','The depth of the hole','The width of the opening','The thickness below the hole',
+'The rod touches the bottom but one side of the bar lifts off the rim. How do you fix it?','Set the end of the bar flat on the rim','Push harder on the rod','Lock the slide at that angle'],
+['Each flat face on the back touches a different ledge. What does the red arrow show?','The step height','The length of the top ledge','The full height of the block',
+'Both flat faces are on the high ledge. What needs to change to measure the step?','Move one face to the low ledge','Move both faces to the low ledge','Keep both faces where they are'],
+['Look at the red edge. Which small mark after 1 inch has it just passed?','6','5','7',
+'The red edge is between 6 and 7. Which mark counts?','6, the last one reached','7, the next one','Neither, only whole inches count'],
+['Look at the long end of the pointer. Which number does it point to?','50','0','40',
+'The tip points to 50. Each tick is 0.001 inch. How much does the dial add?','0.050 inch','0.005 inch','0.500 inch'],
+['You tighten the highlighted screw on top. What stays in place?','The gap between the jaws','The position of the numbers on the ring','The position of the part on the table',
+'Which control is highlighted above the dial?','Slide lock (lock nut)','Bezel lock (bezel nut)','Thumb wheel'],
+['You roll the large wheel shown in orange. What moves along the bar?','The slide and its jaw','The fixed jaw','The printed inch marks',
+'Which control is highlighted below the bar?','Thumb wheel','Slide lock (lock nut)','Bezel lock (bezel nut)'],
+['You loosen the small screw shown in orange. What can you now turn to set zero?','The numbered ring around the dial','The pointer by hand','The fixed jaw',
+'Which control is highlighted under the dial?','Bezel lock (bezel nut)','Slide lock (lock nut)','Thumb wheel']
+];
+function part(idx,describe=false){
+ const [p,a,b,c]=closeUps[idx].slice(describe?4:0);
+ return {k:'part',t:'choice',idx,describe,p,a,o:mix([a,b,c]),h:purposes[idx],clip:cues[idx]}
 }
 function number(k,v,setting=false){
  let t=setting||k==='set'?'set':'number',m=k==='dial'?'dial':k==='beam'?'beam':'zoom';
  let p=t==='set'?'Set the '+(k==='dial'?'dial':'jaws')+' to '+fmt(v)+' in.':k==='dial'?'How many inches does the dial alone add?':k==='beam'?'What does the main scale read in inches?':'What is the total reading in inches?';
  return {k,t,p,m,v:k==='beam'?v+12+rand(76):v,a:v}
 }
-function zero(){return {k:'use',t:'zero',p:'The clean jaws are closed. Turn the ring until 0 lines up with the red tip.',v:0,a:0,start:pick([6,-8,12,-5]),h:'Keep the pointer still. Move the printed 0 under the red tip. Use +1 or −1 for small moves.'}}
+function zero(){return {k:'use',t:'zero',clip:162,p:'The clean jaws are closed. Turn the ring until 0 lines up with the red tip.',v:0,a:0,start:pick([6,-8,12,-5]),h:'Keep the pointer still. Move the printed 0 under the red tip. Use +1 or −1 for small moves.'}}
 function fit(v=1240+rand(21)){
  const a=v>=1245&&v<=1255?'Accept':'Reject';
  return {k:'fit',t:'choice',p:'A part must be 1.250 ± 0.005 inches. It measures '+fmt(v)+' inches. Do you accept or reject it?',o:['Accept','Reject'],a,h:'Subtract 0.005 from 1.250 for the smallest size. Add 0.005 for the largest. Both ends count.',v}
@@ -166,7 +217,8 @@ const val=()=>100+rand(4770),edge=()=>100*(1+rand(46))+pick([-3,-2,-1,0,1,2,3,5]
 const related=[3,10,15,0,11,7,9,5,1,6,1,4,13,12,4,2];
 function extra(k,old={},round=0){
  switch(k){
- case 'use':if(old.t==='zero'){let z=zero();if(z.start===old.start)z.start=-old.start;return z}
+ case 'use':if(old.t==='choice'&&old.clip!=null)return demoQuestion(old.idx,!old.variant);
+   if(old.t==='zero'){let z=zero();if(z.start===old.start)z.start=-old.start;return z}
    if(round===0)return mc(old.idx,!old.variant);
    if([1,8,10].includes(old.idx)&&round===1)return zero();
    return mc(related[old.idx],round===1);
@@ -189,8 +241,8 @@ function uniqueValues(initial,total,draw){
 }
 function build(l){
 switch(l){
-case 0:return [...[0,1,2,3,4].map(i=>mc(i)),zero()]
-case 1:return [...mix([0,1,2,3,4,5,6,7]).map(i=>part(i)),...mix([0,1,2,3]).map(surface)]
+case 0:return [...demo.map((_,i)=>demoQuestion(i)),zero()]
+case 1:return [...mix([0,1,2,3]),4,5,...mix([6,7,8])].map(i=>part(i)).concat(mix([0,1,2,3]).map(surface))
 case 2:return uniqueValues([10,25,37,4,98,50,1+rand(3),90+rand(8)],10,()=>1+rand(99)).map((v,i)=>number('dial',v,[3,5,8,9].includes(i)))
 case 3:return [...[5,6,7,9].map(i=>mc(i)),...uniqueValues([300,1700,2000,3900,4100],6,()=>100*(1+rand(48))).map(v=>number('beam',v))]
 case 4:return uniqueValues([1437,264,1209,730,2368,2050],12,val).map((v,i)=>number([4,7,10].includes(i)?'set':'read',v))

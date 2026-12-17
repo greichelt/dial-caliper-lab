@@ -17,17 +17,37 @@ const btn=(label,fn,c='primary')=>`<button type="button" class="${c}" onclick="$
 const bar=p=>`<div class="track"><div style="width:${p}%"></div></div>`;
 const KEY='ied-caliper-v1';let s={level:0},mode='home',view=0,unit=0,zoom=true,pos=0,sel='',tip='',good=false,drag=false,stage=0,feedback='',scratch=0;
 try{s=JSON.parse(localStorage.getItem(KEY))||s}catch{}
-if(s.lessonVersion!==5){
+if(![5,6].includes(s.lessonVersion)){
   if(s.run){
     s.run.list=s.run.list.map(updateQuestion);
     s.run.miss=s.run.miss?.map(updateQuestion);
   }
   if(s.failed)s.failed=s.failed.map(updateQuestion)
 }
-function save(){s.lessonVersion=5;try{localStorage.setItem(KEY,JSON.stringify(s))}catch{$('storage').textContent='Storage unavailable. Keep this page open.'}}
+// Keep finished levels, answer history, exam scores and the current question number.
+if(s.lessonVersion!==6 && s.run){
+  const r=s.run;
+  r.list=r.list.map(q=>{
+    if(q.k==='part')return {...q,...part(q.idx,!!(q.describe||q.follow))};
+    if(q.k==='surface')return {...q,...surface(q.idx)};
+    if(s.level===0&&q.t==='choice'){
+      if(q.follow)return q;
+      return {...q,...demoQuestion(q.idx,!!q.follow)}
+    }
+    if(q.t==='zero')return {...q,clip:162};
+    return q
+  });
+  if(s.level===0){
+    const present=new Set(r.list.filter(q=>q.t==='choice'&&!q.follow).map(q=>q.idx));
+    const at=r.list.findIndex((q,i)=>i>=r.i&&q.t==='zero');
+    r.list.splice(at<0?r.list.length:at,0,...demo.flatMap((_,i)=>present.has(i)?[]:[demoQuestion(i)]));
+  }
+  if(s.level===1&&!r.list.some(q=>q.k==='part'&&q.idx===8))r.list.push(part(8));
+}
+function save(){s.lessonVersion=6;try{localStorage.setItem(KEY,JSON.stringify(s))}catch{$('storage').textContent='Storage unavailable. Keep this page open.'}}
 function nav(m){mode=m;$('overview').className=m==='free'?'':'active';$('sandbox').className=m==='free'?'active':'';$('help').innerHTML=icon('book')+'<span>Reference</span>';$('help').hidden=!!(s.run?.exam);$('sandbox').disabled=!!s.run?.exam;scrollTo(0,0)}
 function modal(html){pop.innerHTML='<div class="right">'+btn('Close','pop.close()','plain')+'</div>'+html;pop.showModal()}
-function guide(){if(!s.run?.exam)modal(`<h2>Quick reference</h2><div class="plate">${instrument(1437,'zoom')}</div><h3>1.400 + 0.037 = 1.437 in</h3><p><b>1. Main scale.</b> Find the last big number reached by the red edge. Add 0.100 for each small mark after it.</p><p><b>2. Dial.</b> Count clockwise to the red tip. Each tick adds 0.001 inch.</p><p><b>3. Add.</b> Here the scale reads 1.400. The dial adds 37 ticks, or 0.037. Type 1.437 for the total. Type only the part asked for.</p>${surfaces.map((a,i)=>'<p><b>'+a+'</b> · '+notes[i]+'</p>').join('')}<p>Clean the jaws, close them gently and check zero. Keep the tool straight. Use light pressure.</p><p><b>Size limits.</b> The sign ± means to subtract and add the amount. A part can be at either limit.</p>`)}
+function guide(){if(!s.run?.exam)modal(`<h2>Quick reference</h2><div class="plate">${instrument(1437,'zoom')}</div><h3>1.400 + 0.037 = 1.437 in</h3><p><b>1. Main scale.</b> Find the last big number reached by the red edge. Add 0.100 for each small mark after it.</p><p><b>2. Dial.</b> Count clockwise to the red tip. Each tick adds 0.001 inch.</p><p><b>3. Add.</b> Here the scale reads 1.400. The dial adds 37 ticks, or 0.037. Type 1.437 for the total. Type only the part asked for.</p>${surfaces.map((a,i)=>'<p><b>'+a+'</b> · '+notes[i]+'</p>').join('')}<p>Clean the jaws, close them gently and check zero. Keep the tool straight. Use light pressure.</p><p><b>Two locks.</b> The lower screw holds the numbered ring in place. The upper screw holds the slide in place. Roll the large thumb wheel to move the unlocked slide.</p><p><b>Size limits.</b> The sign ± means to subtract and add the amount. A part can be at either limit.</p>`)}
 function reset(){modal('<h2>Clear this browser’s progress?</h2><p>Save your certificate first. This removes all completed levels and the current attempt.</p>'+btn('Clear progress','s={level:0};save();pop.close();home()'))}
 function home(){
 nav('home');let l=s.level,r=s.run,done=l===8,progress=l+(r&&!r.review?r.i/r.list.length:0);
@@ -50,17 +70,24 @@ function levelHeader(i,sub){return `<div class="endrow"><button class="plain" on
 function intro(i){
 nav('intro');view=i;unit=0;zoom=true;pos=[0,1437,27,1437,1437,1099,0,0][i];
 scratch=0;sel="";good=false;tip="";let [title,...steps]=lessons[i],video=videos[i],replay=i<s.level&&!(s.run?.review&&mode==='intro'&&i===skillLesson(current()));
-app.innerHTML=levelHeader(i,levels[i][2]+' min')+`<section class="panel"><div class="split"><div><div class="tag red">${video?'Watch & explore':i===7?'Final check':'Explore'}</div><h2>${title}</h2><p>${steps[0]}</p><ol class="steps">${steps.slice(1).map(x=>'<li>'+x+'</li>').join('')}</ol>
+app.innerHTML=levelHeader(i,levels[i][2]+' min')+`<section class="panel"><div class="split${i===1?' parts-lesson':''}"><div><div class="tag red">${video?'Watch & explore':i===7?'Final check':'Explore'}</div><h2>${title}</h2><p>${steps[0]}</p><ol class="steps">${steps.slice(1).map(x=>'<li>'+x+'</li>').join('')}</ol>
+${i===1?`<div class="part-menu">${['Measure','Read','Adjust'].map((name,g)=>'<div><b>'+name+'</b><div>'+parts.map((a,j)=>(j<4?0:j<6?1:2)===g?'<button type="button" aria-pressed="false" data-feature="'+j+'" onclick="explore('+j+')">'+a+'</button>':'').join('')+'</div></div>').join('')}</div>`:''}
 ${i===7?'<p>After you pass, type your name to make your PDF. Turn it in on Google Classroom.</p>':''}
 </div>
-<div>${video?`<div id="movie" class="movie">${icon('video',48)}<h3>${video[1]}</h3><span>${video[2]}</span>${btn('Play video','watch('+i+')','light')}</div><p class="small">If the video will not play, use the steps in this lesson. <a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${video[0]}">Open on YouTube</a></p>${i===3?'<div class="plate">'+scaleDetail(1437)+'</div><p class="small">The big 1 and four small marks give 1.400 inches. Stop at 4 because the edge is short of 5.</p>':'<div class="plate">'+instrument(0,'zoom')+'</div><p class="small">The jaws are closed. The red tip points to 0. The top screw holds the slide. The screw under the dial locks the ring.</p>'}`:
-i===1?`<div id="explore"></div>`:i===6?`<div class="plate">${specimen(2,true)}</div><p>The green bar rests flat on the rim. The rod reaches the bottom. The red arrow shows the depth.</p>`:i===7?`<div class="movie">${icon('award',65)}<h3>14 / 15 to pass</h3>Get all 8 required readings right.</div>`:`<div id="machine"></div><div id="answer"></div>`}</div></div>
-${i===1?'<section class="tour"><h3>Parts tour</h3><p>Choose a letter to learn its name and job. Try A through H. Choose either D to see both step faces.</p><div class="pan-tool">'+pins()+'</div><div id="tourInfo" aria-live="polite"></div></section>':''}
+<div>${video?`<div id="movie" class="movie">${icon('video',48)}<h3>${video[1]}</h3><span>${video[2]}</span>${btn('Play video','watch('+i+')','light')}</div><p class="small">If the video will not play, use the steps in this lesson. <a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${video[0]}">Open on YouTube</a></p>${i===3?'<div class="plate">'+scaleDetail(1437)+'</div><p class="small">The big 1 and four small marks give 1.400 inches. Stop at 4 because the edge is short of 5.</p>':'<div class="plate">'+instrument(0,'zoom')+'</div><p class="small">Here the jaws are closed and the red tip points to 0. In Level 2 you can see each screw up close.</p>'}`:
+i===1?`<div id="explore" aria-live="polite"></div>`:i===6?`<div class="plate">${specimen(2,true)}</div><p>The green bar rests flat on the rim. The rod reaches the bottom. The red arrow shows the depth.</p>`:i===7?`<div class="movie">${icon('award',65)}<h3>14 / 15 to pass</h3>Get all 8 required readings right.</div>`:`<div id="machine"></div><div id="answer"></div>`}</div></div>
 <div class="actions">${replay?btn('Back to training','home()','secondary'):s.run?btn('Resume questions','resume()'):btn(i===7?'Begin exam':'Start questions','start('+i+')')}</div></section>`;
-if(i===1){explore(0);choose(0)}if([2,4,5].includes(i))live()
+if(i===1)explore(0);if([2,4,5].includes(i))live()
 }
 function watch(i){if(location.protocol==='file:'){window.open('https://www.youtube.com/watch?v='+videos[i][0],'_blank','noopener');return}$('movie').innerHTML=`<iframe title="${videos[i][1]}" allowfullscreen allow="autoplay; encrypted-media; fullscreen" src="https://www.youtube-nocookie.com/embed/${videos[i][0]}?autoplay=1&rel=0"></iframe>`}
-function explore(j){$('explore').innerHTML=`<div class="plate">${instrument(1770,'full',0,keys[j],false,j===2?null:[0,0,705,392])}</div><div class="actions">${surfaces.map((x,i)=>btn(x,'explore('+i+')',i===j?'dark':'secondary')).join('')}</div><p>${notes[j]}</p>${'<div class="step-demo">'+specimen(j,true)+'<span>'+['The jaws touch both outer edges.','The tips touch opposite sides of the hole.','The rod reaches the floor of the pocket.','Each flat face touches one ledge. The arrow shows the step height.'][j]+'</span></div>'}`}
+function replayClip(seconds){
+ const label=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+ return '<a class="clip" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v='+videos[0][0]+'&amp;t='+seconds+'s">Replay on YouTube at '+label+' ↗</a>'
+}
+function explore(j){
+ document.querySelectorAll('[data-feature]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.feature)===j)));
+ $('explore').innerHTML=`<div class="tag">Part ${j+1} of ${parts.length}${j===3?' · Side view of the back':''}</div><h3>${parts[j]}${j===3?' (step gauge)':''}</h3>${partPicture(j)}<p>${purposes[j]}</p><div class="endrow">${replayClip(cues[j])}${btn(j===8?'Back to first part':'Next part','explore('+((j+1)%9)+')','secondary')}</div>`
+}
 function free(){if(s.run?.exam)return;nav('free');pos=1437;zoom=false;unit=0;scratch=0;app.innerHTML=`<div class="endrow"><h2>Practice lab</h2>${btn('Back to training','home()','secondary')}</div><section class="panel"><p>Move the slider to open the jaws. Tap +1 or −1 to move one tick. Choose Challenge me to try a target size. Choose Show breakdown to see the math.</p><div id="machine"></div><div id="answer"></div><div class="actions">${btn('Challenge me','challenge()','dark')}${btn('Show breakdown','scratch=0;live()','secondary')}${btn('Close jaws','change(0)','secondary')}</div></section>`;live()}
 function challenge(){scratch=val();change(0)}
 function controls(lo,hi,stepLabel){
@@ -96,87 +123,33 @@ nav('quiz');let r=s.run,q=current();sel='';tip='';good=false;stage=r.stage||0;fe
 if(r.tries&&!r.exam)tip=hint(q,null,r.tries);
 renderQ()
 }
-// Place labels and leader tips in the same coordinate system as the tool.
-// Keep A–H in the same order as parts[] so existing attempts still work.
-function pins(){
-  const v=1420, slide=116+v*.156;
-  const bounds=[-130,-118,1530,536];
-  const [left,topY,w,h]=bounds;
-  // A and B each point to a pair of jaws. Both D controls choose the same pair.
-  const markers=[
-    [0,205,345,[[118,302],[slide-2,302]]],
-    [1,202,-50,[[94,43],[slide-24,43]]],
-    [2,1257,55,[[1257,169]]],
-    [3,-59,155,[[33,155]]],
-    [3,218,61,[[slide-2,98]]],
-    [4,226,246,[[slide-2,199]]],
-    [5,640,-34,[[slide+192,76]]],
-    [6,slide+118.5,-54,[[slide+118.5,18]]],
-    [7,730,337,[[slide+287,258]]]
-  ];
-  const leaders=markers.map(([i,x,y,targets])=>{
-    const arrows=targets.map(([tx,ty])=>{
-      const length=Math.hypot(x-tx,y-ty), angle=Math.atan2(ty-y,tx-x)*180/Math.PI;
-      return `<g transform="translate(${tx} ${ty}) rotate(${angle})">
-        <path d="M-${length} 0H-12" fill="none" stroke="currentColor" stroke-width="3.5"/>
-        <path d="M0 0L-18 -7V7Z" fill="currentColor"/></g>`;
-    }).join('');
-    return `<g class="leader ${sel===parts[i]?'picked':''}">${arrows}</g>`;
-  }).join('');
-  const buttons=markers.map(([i,x,y])=>{
-    const letter='ABCDEFGH'[i], active=sel===parts[i];
-    const label=letter+(i===3?(x<0?' (left)':' (right)'):'');
-    return `<button type="button" class="pin ${active?'chosen':''}" data-part="${i}" style="left:${100*(x-left)/w}%;top:${100*(y-topY)/h}%" onclick="choose(${i})" aria-label="Marker ${label}" aria-pressed="${active}" ${good?'disabled':''}>${letter}</button>`;
-  }).join('');
-  return `<div class="plate pins">${instrument(v,'full',0,'',false,bounds)}
-    <svg class="leaders" aria-hidden="true" viewBox="${bounds.join(' ')}">${leaders}</svg>${buttons}</div>`;
-}
-function selectionText(){
-  if(!sel)return 'Choose one letter. Matching letters select both surfaces together.';
-  const i=parts.indexOf(sel);
-  return 'Marker '+'ABCDEFGH'[i]+' selected'+([0,1,3].includes(i)?' · Both surfaces selected':'');
-}
 const positions=['Close the jaws around the outside.','Open the jaws against the inside walls.','Rest the beam on the rim and lower the rod.','Put one flat back face on each ledge.'];
 function skillLesson(q){
- if(q.t==='zero')return 0;
+ if(q.t==='zero'||q.k==='use'&&q.clip!=null)return 0;
  if(q.k==='use')return [10,11,12,13].includes(q.idx)?5:q.idx===14?1:[5,6,7,9].includes(q.idx)?3:0;
  return {surface:1,part:1,dial:2,beam:3,read:4,set:4,edge:5,fit:6,inspect:6}[q.k]
 }
 function renderQ(){
 let r=s.run,q=current(),inspect=q.t==='inspect',pickSurface=inspect&&stage===0,number=q.t==='number'||inspect&&stage===2, machine=number&&q.v!=null||q.t==='set'||q.t==='zero', options=pickSurface?surfaces:q.o;
 if(inspect&&!q.order){q.order=mix([0,1,2,3]);q.moves=mix([0,1,2,3]);}
-let visual=inspect&&stage<2?'<div class="plate">'+specimen(q.j,false)+'</div>':q.t==='part'?pins():machine?'<div id="machine"></div>':'';
+let visual=inspect&&stage<2?'<div class="plate">'+specimen(q.j,false)+'</div>':q.k==='part'?partPicture(q.idx):machine?'<div id="machine"></div>':'';
 let guided=!r.exam&&r.tries>=3&&number&&['read','edge'].includes(q.k)&&!good;
 app.innerHTML=levelHeader(s.level,r.review?'Targeted practice':r.exam?'Exam':'Practice')+`
-<section class="panel quiz"><div class="endrow"><span class="tag red">${r.review?'Review':q.critical?'Required reading':r.exam?'Exam':skills[q.k]}</span><b>Question ${r.i+1} of ${r.list.length}</b></div>${bar((r.i+(good?1:0))/r.list.length*100)}
-<h2>${q.p}</h2>${q.t==='part'?'<p class="scroll-note">Swipe across the drawing to see all the letters.</p>':''}${inspect?'<p>'+'<b>Step '+(stage+1)+' of 3</b> · '+['Which part of the caliper measures the distance shown in red?','How should you place the tool to measure that distance?','Read both scales. Enter the total in inches.'][stage]+'</p>':''}
-<div class="${visual&&q.t!=='part'?'split visual':''}"><div>${visual}</div>
+<section class="panel quiz"><div class="endrow"><span class="tag red">${r.review?'Review':q.critical?'Required reading':r.exam?'Exam':q.k==='use'&&q.clip!=null?'Video check':skills[q.k]}</span><b>Question ${r.i+1} of ${r.list.length}</b></div>${bar((r.i+(good?1:0))/r.list.length*100)}
+<h2>${q.p}</h2>${q.k==='part'&&q.idx===3?'<p>Side view of the back of the caliper</p>':''}${inspect?'<p>'+'<b>Step '+(stage+1)+' of 3</b> · '+['Which part of the caliper measures the distance shown in red?','How should you place the tool to measure that distance?','Read both scales. Enter the total in inches.'][stage]+'</p>':''}
+<div class="${visual?'split visual':''}"><div>${visual}</div>
 <form id="response" autocomplete="off"><fieldset ${good?'disabled':''}>
 ${options?`<div class="choices">${(pickSurface?q.order:options.map((_,i)=>i)).map(i=>`<label><input type="radio" name="option" value="${i}" ${sel===options[i]?'checked':''} required><span>${options[i]}</span></label>`).join('')}</div>`:''}
-${q.t==='part'?'<p id="selection" aria-live="polite" class="center">'+selectionText()+'</p>':''}
 ${inspect&&stage===1?'<div class="choices">'+q.moves.map(i=>`<label><input type="radio" name="position" value="${i}" required>${positions[i]}</label>`).join('')+'</div>':''}
 ${number?`${inspect?'<div class="contact">'+specimen(q.j,true)+'</div>':''}${guided?'<p>Break it into three parts. Type each amount in inches, then enter the total.</p>'+['Whole inches (like 2.000)','Tenths only (like 0.300)','Dial only (like 0.015)'].map((x,i)=>`<label class="field">${x}<input required inputmode="decimal" id="g${i}" placeholder="0.000"></label>`).join(''):''}<label class="field">${q.m==='dial'?'Dial only':q.m==='beam'?'Main scale only':q.calc?'One wall':'Total size'} (in)<input id="num" inputmode="decimal" required placeholder="0.000" maxlength="12" value="${good?fmt(q.a):''}"></label>${good?'':'<p class="small">Type the size in inches, like 0.026. Leave off the unit.</p>'}`:''}
 ${q.t==='zero'?'<p>Move the slider to turn the ring. The pointer stays still. Use +1 or −1 for a single tick.</p>':q.t==='set'?'<p>Move the slider close to the target. Use +1 or −1 to finish. Read the tool to check your work.</p>':''}
 </fieldset>
 <div role="status" id="msg" aria-live="polite">${good?'<div class="ok"><b>Correct.</b> '+feedback+'</div>':tip?'<div class="hint">'+tip+'</div>':''}</div>
 <div class="actions">${good?btn(r.i===r.list.length-1?'Finish practice':'Continue','advance()'):`<button type="submit" class="primary">${inspect&&stage<2?(r.exam?'Submit step':'Check step'):r.exam?'Submit answer':q.t==='set'||q.t==='zero'?'Check setting':'Check answer'}</button>${r.exam?'':btn('Hint','showHint()','secondary')}`}</div>
+${!r.exam&&q.clip!=null?replayClip(q.clip):''}
 </form></div></section>${r.exam?'':btn(r.review?'Review this skill':'Replay lesson','intro('+(r.review?skillLesson(q):s.level)+')','plain')}`;
 if(machine){live();if(good&&$('slider'))$('machine').inert=true}
 $('response').onsubmit=e=>{e.preventDefault();submitQ()};if(good)$('response').querySelector('button').focus({preventScroll:true})
-}
-function choose(i){
-  if(good)return;
-  sel=parts[i];
-  const pins=document.querySelectorAll('.pins .pin'), lines=document.querySelectorAll('.pins .leader');
-  pins.forEach((pin,k)=>{
-    const active=Number(pin.dataset.part)===i;
-    pin.classList.toggle('chosen',active);
-    pin.setAttribute('aria-pressed',String(active));
-    lines[k].classList.toggle('picked',active);
-  });
-  if(mode==='intro'){
-    $('tourInfo').innerHTML='<b>'+'ABCDEFGH'[i]+' · '+parts[i]+'</b><div>'+purposes[i]+'</div>';
-  }else $('selection').textContent=selectionText();
 }
 function parseIn(str){return /^(?:\d+(?:\.\d{0,3})?|\.\d{1,3})$/.test(str.trim())?Math.round(Number(str)*1000):null}
 function showHint(){let q=current();tip=hint(q,null,Math.max(1,s.run.tries));$('msg').innerHTML='<div class="hint">'+tip+'</div>';if($('drawing'))draw()}
@@ -187,7 +160,6 @@ function hint(q,n,tries){
   if(tries<2)return q.h;
   return 'Use '+(pos>0?'−1':'+1')+' for '+Math.abs(pos)+' more '+(Math.abs(pos)===1?'tick.':'ticks.');
  }
- if(q.t==='part')return (tries>=3?'Follow the arrow at '+ 'ABCDEFGH'[q.idx]+'. ':'')+purposes[q.idx];
  if(q.t==='choice'){
   if(tries>=3)return explain(q)+' Choose “'+q.a+'”.';
   if(q.k==='fit'&&q.v!=null&&tries===2)return 'Compare the size with 1.245 and 1.255. Both limits are allowed.';
@@ -228,7 +200,7 @@ function explain(q){
  if(q.calc)return '('+fmt(q.inside+2*q.a)+' − '+fmt(q.inside)+') ÷ 2 = '+fmt(q.a)+' in per wall.';
  if(q.k==='fit'&&q.v!=null)return 'The allowed range is 1.245 through 1.255 inches. '+fmt(q.v)+(q.a==='Accept'?' is within that range.':q.v<1245?' is too small.':' is too large.');
  if(q.peg)return 'The peg is '+fmt(q.peg-q.hole)+' in wider than the hole. The hole needs to be a little wider than the peg.';
- if(q.t==='choice'||q.t==='part')return q.h;
+ if(q.t==='choice')return q.h;
  if(q.t==='zero')return 'The pointer lines up with 0. On the real tool, lock the ring and check zero again.';
  if(q.k==='dial')return q.a+(q.a===1?' tick':' ticks')+' × 0.001 = '+fmt(q.a)+' in.';
  if(q.k==='beam')return fmt(q.a-q.a%1000)+' + '+fmt(q.a%1000)+' = '+fmt(q.a)+' in on the main scale.';
@@ -243,7 +215,6 @@ let i=+$('response').querySelector('input:checked').value;
 if(i!==q.j){if(!r.exam)return miss(q,null);q.wrong=true}
 stage++;r.stage=stage;r.tries=0;tip='';save();renderQ();if(!r.exam)$('msg').innerHTML='<div class="ok">Step '+stage+' is correct. Now try step '+(stage+1)+'.</div>';return}
 if(q.t==='choice'){n=q.o[+$('response').querySelector('input:checked').value];sel=n}
-else if(q.t==='part'){if(!sel)return problem('Choose a letter on the drawing first.');n=sel}
 else if(q.t==='set'||q.t==='zero')n=pos;
 else {
 const raw=$('num').value.trim();
@@ -263,12 +234,12 @@ renderQ()
 function miss(q,n){
 let r=s.run;r.tries++;tip='Try again. '+hint(q,n,r.tries);
 if(!q.follow&&r.tries===1&&!r.added){
-r.added=true;let count=q.t==='choice'?2:1;
+r.added=true;let count=q.t==='choice'&&q.clip==null?2:1;
 for(let i=0;i<count;i++){
 let e=extra(q.k,q,i);for(let j=0;j<20&&(e.p===q.p&&e.a===q.a||i&&e.p===r.list[r.i+1].p&&e.a===r.list[r.i+1].a);j++)e=extra(q.k,q,i);
 r.list.splice(r.i+1,0,{...e,follow:true})}
 tip+=' You’ll get '+count+' more question'+(count===1?'':'s')+' to practice this.'}
-if(!q.follow&&r.tries===3&&q.t!=='choice'&&q.t!=='part'&&!r.coached){
+if(!q.follow&&r.tries===3&&q.t!=='choice'&&!r.coached){
  r.coached=true;
  r.list.splice(r.i+1,0,{...extra(q.k,q),follow:true})
 }
